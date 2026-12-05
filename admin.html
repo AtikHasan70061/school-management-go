@@ -78,7 +78,7 @@ p.error { color:red; text-align:center; font-weight:bold; }
     <input type="text" id="project" required>
 
     <label>Photo URL (optional):</label>
-    <input type="text" id="img" placeholder="e.g., faculty1.jpg">
+    <input type="text" id="img" placeholder="e.g., Pic_project/1.jpg">
 
     <button type="submit">Add Faculty</button>
   </form>
@@ -87,10 +87,8 @@ p.error { color:red; text-align:center; font-weight:bold; }
   <p class="success" id="message"></p>
 </div>
 
+<script src="api.js"></script>
 <script>
-// ✅ Set your admin credentials here
-const ADMIN_ID = "admin";
-const ADMIN_PASS = "1234";  // <-- Change this password as you like
 
 const loginSection = document.getElementById('loginSection');
 const facultySection = document.getElementById('facultySection');
@@ -98,37 +96,50 @@ const loginForm = document.getElementById('loginForm');
 const loginMsg = document.getElementById('loginMsg');
 const logoutBtn = document.getElementById('logoutBtn');
 
-// Check login status on load
-if(localStorage.getItem('isAdminLoggedIn') === 'true'){
-  loginSection.style.display = 'none';
-  facultySection.style.display = 'block';
+function showFacultySection(isLoggedIn) {
+  loginSection.style.display = isLoggedIn ? 'none' : 'block';
+  facultySection.style.display = isLoggedIn ? 'block' : 'none';
 }
 
-// ✅ Handle login
-loginForm.addEventListener('submit', function(e){
-  e.preventDefault();
-  const id = document.getElementById('adminId').value;
-  const pass = document.getElementById('adminPass').value;
-
-  if(id === ADMIN_ID && pass === ADMIN_PASS){
-    localStorage.setItem('isAdminLoggedIn', 'true');
-    loginSection.style.display = 'none';
-    facultySection.style.display = 'block';
-  } else {
-    loginMsg.textContent = "❌ Invalid ID or Password!";
-    loginMsg.className = "error";
+schoolApi.request('/api/me').then(function (user) {
+  showFacultySection(user.role === 'admin');
+}).catch(function (error) {
+  if (error.status !== 401) {
+    loginMsg.textContent = error.message;
+    loginMsg.className = 'error';
   }
 });
 
-// ✅ Logout button
-logoutBtn.addEventListener('click', ()=>{
-  localStorage.removeItem('isAdminLoggedIn');
-  facultySection.style.display = 'none';
-  loginSection.style.display = 'block';
+loginForm.addEventListener('submit', async function(e){
+  e.preventDefault();
+  loginMsg.textContent = '';
+  try {
+    await schoolApi.request('/api/login', {
+      method: 'POST',
+      body: {
+        role: 'admin',
+        username: document.getElementById('adminId').value.trim(),
+        password: document.getElementById('adminPass').value
+      }
+    });
+    showFacultySection(true);
+  } catch (error) {
+    loginMsg.textContent = error.message;
+    loginMsg.className = 'error';
+  }
 });
 
-// ✅ Faculty Form Submission
-document.getElementById('facultyForm').addEventListener('submit', function(e){
+logoutBtn.addEventListener('click', async ()=>{
+  try {
+    await schoolApi.request('/api/logout', { method: 'POST' });
+    showFacultySection(false);
+  } catch (error) {
+    document.getElementById('message').textContent = error.message;
+    document.getElementById('message').className = 'error';
+  }
+});
+
+document.getElementById('facultyForm').addEventListener('submit', async function(e){
   e.preventDefault();
 
   const newFaculty = {
@@ -144,16 +155,17 @@ document.getElementById('facultyForm').addEventListener('submit', function(e){
     location: document.getElementById('location').value,
     experience: document.getElementById('experience').value,
     project: document.getElementById('project').value,
-    img: document.getElementById('img').value || 'faculty1.jpg'
+    img: document.getElementById('img').value || 'Pic_project/1.jpg'
   };
 
-  // Save to localStorage
-  const existing = JSON.parse(localStorage.getItem('manualFaculty')) || [];
-  existing.push(newFaculty);
-  localStorage.setItem('manualFaculty', JSON.stringify(existing));
-
-  document.getElementById('message').textContent = "✅ Faculty member added successfully!";
-  this.reset();
+  try {
+    await schoolApi.request('/api/faculty', { method: 'POST', body: newFaculty });
+    document.getElementById('message').textContent = '✅ Faculty member added successfully!';
+    this.reset();
+  } catch (error) {
+    document.getElementById('message').textContent = error.message;
+    document.getElementById('message').className = 'error';
+  }
 });
 </script>
 </body>

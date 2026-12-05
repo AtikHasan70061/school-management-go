@@ -4,7 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact - My School/College</title>
-<link rel="stylesheet" href="css/style.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; color: #183126; background: #f4f8f5; }
+header, footer { padding: 18px 24px; color: white; background: #216b48; }
+header .container { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.logo { margin: 0; font-size: 1.5rem; }
+nav ul { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; padding: 0; list-style: none; }
+nav a { color: white; text-decoration: none; }
+nav a:hover, nav a.active { text-decoration: underline; }
+.container { width: min(760px, 100%); margin: 0 auto; }
+.contact { padding: 40px 24px; }
+.contact h2 { margin-top: 0; text-align: center; }
+form { display: grid; gap: 10px; padding: 24px; border-radius: 12px; background: white; box-shadow: 0 4px 14px #18312620; }
+input, textarea { width: 100%; padding: 12px; border: 1px solid #b8c9bf; border-radius: 6px; font: inherit; }
+textarea { min-height: 140px; resize: vertical; }
+button { justify-self: start; padding: 11px 20px; border: 0; border-radius: 6px; color: white; background: #216b48; font: inherit; cursor: pointer; }
+button:hover { background: #174d33; }
+footer { text-align: center; }
+@media (max-width: 600px) {
+  header .container { justify-content: center; }
+  nav ul { justify-content: center; gap: 12px; }
+}
+</style>
 </head>
 <body>
 <header>
@@ -12,11 +34,11 @@
         <h1 class="logo">My School/College</h1>
         <nav>
             <ul>
-                <li><a href="index.html#home">Home</a></li>
-                <li><a href="about.html#about">About</a></li>
-                <li><a href="courses.html#courses">Courses</a></li>
-                <li><a href="gallery.html#gallery">Gallery</a></li>
-                <li><a href="contact.html#contact" class="active">Contact</a></li>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="students.html">Students</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
+                <li><a href="contact.html" class="active">Contact</a></li>
             </ul>
         </nav>
     </div>
@@ -46,6 +68,5 @@
     </div>
 </footer>
 
-<script src="js/script.js"></script>
 </body>
 </html>

@@ -18,6 +18,32 @@ nav ul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }
 nav ul li a { color:white; font-weight:bold; padding:5px 10px; border-radius:6px; transition:0.3s; }
 nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
 
+/* Unified page navigation */
+.page-directory { background:#f7fbf7; border-radius:16px; }
+.page-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+.page-group { background:white; padding:22px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.08); }
+.page-group h4 { margin:0 0 14px; color:#388E3C; }
+.page-links { display:grid; gap:9px; }
+.page-links a { display:block; padding:10px 12px; border-radius:8px; background:#f0f7f0; color:#245b28; font-weight:600; transition:background .2s, transform .2s; }
+.page-links a:hover { background:#dff0df; transform:translateX(3px); }
+.page-viewer { max-width:1400px; padding:24px 20px; margin:auto; }
+.page-viewer[hidden] { display:none; }
+.viewer-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.viewer-heading h2 { margin:0; color:#2e7d32; }
+.viewer-close { border:0; border-radius:8px; padding:11px 16px; background:#388E3C; color:white; font-weight:700; cursor:pointer; }
+.viewer-close:hover { background:#256b2a; }
+.server-warning { padding:14px 20px; color:#663c00; background:#fff3cd; border-bottom:1px solid #ffe08a; text-align:center; line-height:1.5; }
+.server-warning[hidden] { display:none; }
+.server-warning a { color:#155724; font-weight:700; text-decoration:underline; }
+#pageFrame { display:block; width:100%; height:calc(100vh - 170px); min-height:600px; border:1px solid #d5e2d5; border-radius:12px; background:white; }
+@media (max-width:768px) {
+  header { flex-direction:column; gap:12px; padding:14px; }
+  nav ul { justify-content:center; flex-wrap:wrap; gap:8px; }
+  nav ul li a { display:block; padding:7px 9px; font-size:14px; }
+  .viewer-heading { align-items:flex-start; flex-direction:column; }
+  #pageFrame { height:75vh; min-height:500px; }
+}
+
 /* Hero Section */
 #hero {
   position:relative;
@@ -27,7 +53,7 @@ nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
   display:flex;
   align-items:center;
   justify-content:center;
-  background:url('school-hero.jpg') center/cover no-repeat;
+  background:url('school-building.png') center/cover no-repeat;
   overflow:hidden;
 }
 #hero::before {
@@ -359,21 +385,35 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
 <body>
 
 <header>
-  <h1>Green Valley High School</h1>
+  <h1>Green Vallby High School</h1>
   <nav>
     <ul>
-      <li><a href="index.html" class="active">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="faculty.html">Faculty</a></li>
-      <li><a href="students.html">Students</a></li>
+      <li><a href="#home" class="active" data-home>Home</a></li>
+      <li><a href="about.html" data-page="about.html">About</a></li>
+      <li><a href="faculty.html" data-page="faculty.html">Faculty</a></li>
+      <li><a href="students.html" data-page="students.html">Students</a></li>
       <li><a href="#gallery">Gallery</a></li>
-      <li><a href="login.html">Login</a></li> <!-- ✅ নতুন Login অপশন -->
+      <li><a href="login.html" data-page="login.html">Login</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
 </header>
 
+<div id="serverWarning" class="server-warning" hidden>
+  This site was opened as a local file, so login and student search cannot reach the Go API.
+  Start the server with <code>go run .</code>, then
+  <a href="http://127.0.0.1:8080/">open the Go website</a>.
+</div>
 
+<section id="pageViewer" class="page-viewer" hidden aria-live="polite">
+  <div class="viewer-heading">
+    <h2 id="pageTitle">School page</h2>
+    <button id="closeViewer" class="viewer-close" type="button">Back to home</button>
+  </div>
+  <iframe id="pageFrame" title="Selected school page"></iframe>
+</section>
+
+<main id="homeContent">
 <!-- Hero Section -->
 <section id="hero">
   <div class="hero-overlay">
@@ -385,9 +425,47 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
     </div>
 
     <div class="hero-buttons">
-      <a href="students.html" class="btn">View Students</a>
-      <a href="faculty.html" class="btn">View Faculty</a>
-      <a href="about.html" class="btn">Learn More</a>
+      <a href="students.html" class="btn" data-page="students.html">View Students</a>
+      <a href="faculty.html" class="btn" data-page="faculty.html">View Faculty</a>
+      <a href="about.html" class="btn" data-page="about.html">Learn More</a>
+      <a href="calender.html" class="btn" data-page="calender.html">ACADEMIC Calendar</a>
+
+    </div>
+  </div>
+</section>
+
+<section id="school-pages" class="page-directory">
+  <h3>Explore School Pages</h3>
+  <div class="page-groups">
+    <div class="page-group">
+      <h4>School Information</h4>
+      <div class="page-links">
+        <a href="about.html" data-page="about.html">About the School</a>
+        <a href="faculty.html" data-page="faculty.html">Faculty</a>
+        <a href="students.html" data-page="students.html">Students</a>
+        <a href="calender.html" data-page="calender.html">Academic Calendar</a>
+        <a href="gallery.html" data-page="gallery.html">Photo Gallery</a>
+        <a href="contact.html" data-page="contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="page-group">
+      <h4>Student Services</h4>
+      <div class="page-links">
+        <a href="login.html" data-page="login.html">Login Options</a>
+        <a href="studentlogin.html" data-page="studentlogin.html">Student Login</a>
+        <a href="studentprofile.html" data-page="studentprofile.html">Student Profile</a>
+        <a href="student.result.html" data-page="student.result.html">Student Results</a>
+        <a href="payment.html" data-page="payment.html">Payments</a>
+        <a href="gpa.html" data-page="gpa.html">GPA Calculator</a>
+      </div>
+    </div>
+    <div class="page-group">
+      <h4>Administration</h4>
+      <div class="page-links">
+        <a href="admin.html" data-page="admin.html">Admin Panel</a>
+        <a href="admission_controller.html" data-page="admission_controller.html">Admission Controller</a>
+        <a href="exam_controller.html" data-page="exam_controller.html">Exam Controller</a>
+      </div>
     </div>
   </div>
 </section>
@@ -429,23 +507,22 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
 <section id="gallery">
   <h3>School Gallery</h3>
   <div class="gallery-grid">
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\1.jpg" alt="Event 1">
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\2.jpg" alt="Event 2">
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\3.jpg" alt="Event 3">
-        <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\4.jpg " alt="Event 4">
+    <img src="Pic_project/1.jpg" alt="Event 1">
+    <img src="Pic_project/2.jpg" alt="Event 2">
+    <img src="Pic_project/1.jpg" alt="Event 3">
+        <img src="Pic_project/4.jpg " alt="Event 4">
 
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\5.jpg" alt="Event 5">
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\6.jpg " alt="Event 6">
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\7.jpg" alt="Event 7">
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\8.jpg" alt="Event 8">
-     <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\9.jpg" alt="Event 9">
-    <img src=" C:\Users\HP\Desktop\WEBSITE\Pic_project\10.jpg" alt="Event 10">
-     <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\11.jpg " alt="Event 11">
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\12.jpg " alt="Event 12">
-     <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\13.jpg" alt="Event 13">
-    <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\14.jpg " alt="Event 14">
-      <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\15.jpg " alt="Event 15">
-      <!--  <img src="C:\Users\HP\Desktop\WEBSITE\Pic_project\14.jpg " alt="Event 16">  -->
+    <img src="Pic_project/5.jpg" alt="Event 5">
+    <img src="Pic_project/6.jpg " alt="Event 6">
+    <img src="Pic_project/7.jpg" alt="Event 7">
+    <img src="Pic_project/8.jpg" alt="Event 8">
+     <img src="Pic_project/9.jpg" alt="Event 9">
+    <img src="Pic_project/10.jpg" alt="Event 10">
+     <img src="Pic_project/11.jpg" alt="Event 11">
+    <img src="Pic_project/12.jpg " alt="Event 12">
+     <img src="Pic_project/13.jpg" alt="Event 13">
+    <img src="Pic_project/14.jpg " alt="Event 14">
+      <img src="Pic_project/15.jpg " alt="Event 15">
 
 
   </div>
@@ -472,7 +549,7 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
             <input type="text"name="name"placeholder="Your name"class="contact-input" required>
             <input type="email"name="email"placeholder="your email"class="contact-input"required>
             <textarea name="message"placeholder="your message"class="contact-input"required></textarea>
-            <button type="submit">Submit<img src="assets/arrow_icon.png" alt=""></button>
+            <button type="submit">Submit</button>
         </form>
 </section>
 
@@ -494,8 +571,8 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
                 <div class="footer-section">
                     <h4>Quick Links</h4>
                     <ul>
-                        <li><a href="#home">Home</a></li>
-                        <li><a href="#about">About</a></li>
+                        <li><a href="#home" data-home>Home</a></li>
+                        <li><a href="about.html" data-page="about.html">About</a></li>
                         <li><a href="#courses">Courses</a></li>
                         <li><a href="#faculty">Faculty</a></li>
                     </ul>
@@ -503,8 +580,8 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
                 <div class="footer-section">
                     <h4>Resources</h4>
                     <ul>
-                        <li><a href="C:\Users\HP\Desktop\CURSOR_PROJECT\login.html">Student Portal</a></li>
-                        <li><a href="faculty/login.html">Faculty Portal</a></li>
+                        <li><a href="students.html" data-page="students.html">Student Portal</a></li>
+                        <li><a href="faculty.html" data-page="faculty.html">Faculty Portal</a></li>
                         <li><a href="#contact">Contact</a></li>
                         <li><a href="#">Privacy Policy</a></li>
                     </ul>
@@ -512,10 +589,7 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
                 <div class="footer-section">
                     <h4>Newsletter</h4>
                     <p>Subscribe to get updates</p>
-                    <form class="newsletter-form" id="newsletterForm">
-                        <input type="email" placeholder="Your Email" required>
-                        <button type="submit" class="btn btn-primary">Subscribe</button>
-                    </form>
+
                 </div>
             </div>
             <div class="footer-bottom">
@@ -523,6 +597,8 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
             </div>
         </div>
     </footer>
+
+</main>
 
 <!--
 <footer>
@@ -536,7 +612,7 @@ const facilityData = {
   "classrooms": {
     title: "Modern Classrooms",
     description: "Our classrooms are equipped with smart boards, projectors, ergonomic seating, and interactive learning tools to enhance education.",
-    images: ["facilities/modern_classroom1.jpg","facilities/modern_classroom2.jpg","facilities/modern-classroom3.avif","facilities/modern_classroom3.jpg","facilities/modern_classroom4.jpg","facilities/modern_classroom5.jpg","facilities/modern_classroom6.jpg","facilities/modern_classroom7.jpg"]
+    images: ["facilities/modern_classroom1.jpg","facilities/modern_classroom2.jpg","facilities/modern_classroom3.jpg","facilities/modern_classroom4.jpg","facilities/modern_classroom5.jpg","facilities/modern_classroom6.jpg","facilities/modern_classroom7.jpg"]
   },
   "computer-labs": {
     title: "Computer Labs",
@@ -581,20 +657,101 @@ document.querySelectorAll('.facility-card').forEach(card => {
 closeBtn.onclick = () => { modal.style.display = 'none'; }
 window.onclick = e => { if(e.target === modal) modal.style.display = 'none'; }
 </script>
+<script>
+const schoolPages = {
+  'about.html': 'About the School',
+  'admin.html': 'Admin Panel',
+  'admission_controller.html': 'Admission Controller',
+  'calender.html': 'Academic Calendar',
+  'contact.html': 'Contact',
+  'exam_controller.html': 'Exam Controller',
+  'faculty.html': 'Faculty',
+  'gallery.html': 'Photo Gallery',
+  'gpa.html': 'GPA Calculator',
+  'login.html': 'Login Options',
+  'payment.html': 'Payments',
+  'student.result.html': 'Student Results',
+  'studentlogin.html': 'Student Login',
+  'studentprofile.html': 'Student Profile',
+  'students.html': 'Students'
+};
+const pageViewer = document.getElementById('pageViewer');
+const pageFrame = document.getElementById('pageFrame');
+const pageTitle = document.getElementById('pageTitle');
+const homeContent = document.getElementById('homeContent');
 
+function showSchoolPage(file, updateHistory) {
+  if (!Object.prototype.hasOwnProperty.call(schoolPages, file)) return;
+  homeContent.hidden = true;
+  pageViewer.hidden = false;
+  pageTitle.textContent = schoolPages[file];
+  pageFrame.title = schoolPages[file];
+  if (pageFrame.getAttribute('src') !== file) pageFrame.src = file + '?_=' + Date.now();
+  if (updateHistory) history.pushState({ page: file }, '', '#page=' + encodeURIComponent(file));
+  pageViewer.scrollIntoView({ block: 'start' });
+}
 
+function showHome(updateHistory) {
+  pageViewer.hidden = true;
+  homeContent.hidden = false;
+  if (updateHistory && location.hash.indexOf('#page=') === 0) {
+    history.pushState({}, '', location.pathname + location.search);
+  }
+}
+
+function restoreRoute() {
+  if (location.hash.indexOf('#page=') === 0) {
+    let file;
+    try {
+      file = decodeURIComponent(location.hash.slice(6));
+    } catch (error) {
+      showHome(false);
+      return;
+    }
+    showSchoolPage(file, false);
+  } else {
+    showHome(false);
+  }
+}
+
+document.addEventListener('click', function (event) {
+  const link = event.target.closest('a');
+  if (!link) return;
+
+  const page = link.getAttribute('data-page');
+  if (page) {
+    event.preventDefault();
+    showSchoolPage(page, true);
+    return;
+  }
+
+  if (link.hasAttribute('data-home')) {
+    event.preventDefault();
+    showHome(true);
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  if (link.hash && document.getElementById(link.hash.slice(1)) && pageViewer.hidden === false) {
+    event.preventDefault();
+    history.pushState({}, '', link.hash);
+    showHome(false);
+    requestAnimationFrame(function () {
+      document.getElementById(link.hash.slice(1)).scrollIntoView();
+    });
+  }
+});
+
+document.getElementById('closeViewer').addEventListener('click', function () {
+  showHome(true);
+  window.scrollTo(0, 0);
+});
+window.addEventListener('popstate', restoreRoute);
+window.addEventListener('hashchange', restoreRoute);
+if (location.protocol === 'file:') {
+  document.getElementById('serverWarning').hidden = false;
+}
+restoreRoute();
+</script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-

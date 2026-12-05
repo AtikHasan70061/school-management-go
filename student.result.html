@@ -181,53 +181,17 @@ button:hover {
 
 <div id="resultGrid" class="result-card" style="display:none;"></div>
 
+<script src="api.js"></script>
 <script>
 // ========== Subject Setup ==========
-function getSubjects(cls) {
-  if (cls <= 5) return ["Math", "English", "Bangla", "Science", "ICT"];
-  else return ["Math", "English", "Bangla", "Physics", "Chemistry", "Biology", "ICT", "History", "Geography", "Economics"];
-}
-
-// ========== Semester Filter ==========
 function updateSemesterOptions(){
   const year = document.getElementById("year").value;
   const semester = document.getElementById("semester");
   semester.innerHTML = "";
-  const opt1 = new Option("1st Semester", "1");
-  semester.appendChild(opt1);
-  if (year !== "2025") {
-    const opt2 = new Option("2nd Semester", "2");
-    semester.appendChild(opt2);
-  }
+  semester.appendChild(new Option("1st Semester", "1"));
+  if(year !== "2025") semester.appendChild(new Option("2nd Semester", "2"));
 }
 
-// ========== Generate 1500 Students ==========
-if (!localStorage.getItem("studentsData")) {
-  const sections = ["A","B","C"];
-  const students = [];
-  for (let cls=1; cls<=10; cls++) {
-    for (const sec of sections) {
-      for (let roll=1; roll<=50; roll++) {
-        const marks = {};
-        getSubjects(cls).forEach(sub => marks[sub] = Math.floor(Math.random()*41)+60);
-        students.push({
-          id: `${cls}${sec}${roll}`,
-          name: `Student_${cls}${sec}${roll}`,
-          class: cls,
-          section: sec,
-          roll: roll,
-          marks,
-          presentDays: Math.floor(Math.random()*20)+100
-        });
-      }
-    }
-  }
-  localStorage.setItem("studentsData", JSON.stringify(students));
-}
-
-const students = JSON.parse(localStorage.getItem("studentsData"));
-
-// ========== Color + Badge Helpers ==========
 function getColor(mark){ return mark>=80 ? "#4CAF50" : mark>=60 ? "#FF9800" : "#F44336"; }
 function getBadge(p){
   if(p>=90) return `<span class="badge" style="background:#4CAF50;">Excellent 🏆</span>`;
@@ -236,8 +200,7 @@ function getBadge(p){
   return `<span class="badge" style="background:#F44336;">Needs Improvement ⚠️</span>`;
 }
 
-// ========== Show Result ==========
-function showResult(){
+async function showResult(){
   const cls = parseInt(document.getElementById("class").value);
   const sec = document.getElementById("section").value;
   const roll = parseInt(document.getElementById("roll").value);
@@ -246,22 +209,22 @@ function showResult(){
 
   if(!cls || !sec || !roll || !year || !semester){ alert("Please fill all fields."); return; }
 
-  const student = students.find(s=>s.class==cls && s.section==sec && s.roll==roll);
-  if(!student){ alert("Student not found!"); return; }
-
-  // --------- Pick marks properly ----------
-  let marksObj;
-  if(student.marks[year] && student.marks[year][semester]){
-    marksObj = student.marks[year][semester];
-  } else if(typeof student.marks[year]==="object" && !Array.isArray(student.marks[year])){
-    marksObj = student.marks[year]; // older format
-  } else {
-    // If no marks found, pick latest available
-    const years = Object.keys(student.marks);
-    const latestYear = years.sort().reverse()[0];
-    const semesters = Object.keys(student.marks[latestYear]);
-    const latestSem = semesters.sort().reverse()[0];
-    marksObj = student.marks[latestYear][latestSem];
+  let result;
+  try {
+    const params = new URLSearchParams({ class: cls, section: sec, roll });
+    result = await schoolApi.request(`/api/results?${params.toString()}`);
+  } catch(error) {
+    alert(error.message);
+    return;
+  }
+  const student = result.student;
+  const marksByYear = student.marks || {};
+  const marksObj = marksByYear[year] && marksByYear[year][semester]
+    ? marksByYear[year][semester]
+    : null;
+  if(!marksObj || Object.keys(marksObj).length === 0){
+    alert("No marks found for this year and semester.");
+    return;
   }
 
   let total=0, marksHTML="";
@@ -269,36 +232,31 @@ function showResult(){
     total+=mark;
     marksHTML+=`
     <div class="subject-bar">
-      <div class="subject-bar-name">${sub}</div>
+      <div class="subject-bar-name">${schoolApi.escapeHTML(sub)}</div>
       <div class="subject-bar-value">
-        <div class="subject-bar-fill" style="width:${mark}%; background:${getColor(mark)};">${mark}/100</div>
+        <div class="subject-bar-fill" style="width:${Number(mark)}%; background:${getColor(Number(mark))};">${Number(mark)}/100</div>
       </div>
     </div>`;
   }
 
   const percentage=(total/Object.keys(marksObj).length).toFixed(2);
-
-  const sectionStudents = students.filter(s=>s.class==cls && s.section==sec);
-  const top = sectionStudents.reduce((a,b)=>( 
-    Object.values(a.marks).flatMap(o=>Object.values(o)).reduce((x,y)=>x+y,0) >
-    Object.values(b.marks).flatMap(o=>Object.values(o)).reduce((x,y)=>x+y,0) ? a : b 
-  ));
+  const top = result.topStudent;
 
   const resultGrid=document.getElementById("resultGrid");
   document.getElementById("selector").style.display="none";
   resultGrid.style.display="block";
   resultGrid.innerHTML=`
-    <h2>${student.name}</h2>
-    <h3>Class ${student.class}-${student.section}, Roll ${student.roll}</h3>
+    <h2>${schoolApi.escapeHTML(student.name)}</h2>
+    <h3>Class ${student.class}-${schoolApi.escapeHTML(student.section)}, Roll ${student.roll}</h3>
     <div class="student-info">
-      <p><strong>ID:</strong> ${student.id}</p>
+      <p><strong>ID:</strong> ${schoolApi.escapeHTML(student.id)}</p>
       <p><strong>Year:</strong> ${year}</p>
       <p><strong>Semester:</strong> ${semester==1?"1st":"2nd"}</p>
       <p><strong>Attendance:</strong> ${student.presentDays}/120 days</p>
     </div>
     <div class="extra-info">
-      <p><strong>Total Students:</strong> ${sectionStudents.length}</p>
-      <p><strong>Top Student:</strong> ${top.name} (Roll ${top.roll})</p>
+      <p><strong>Total Students:</strong> ${result.totalStudents}</p>
+      <p><strong>Top Student:</strong> ${schoolApi.escapeHTML(top.name)} (Roll ${top.roll})</p>
     </div>
     <h3>Subject Marks</h3>
     <div class="marks-section">${marksHTML}</div>
@@ -309,7 +267,6 @@ function showResult(){
   `;
 }
 
-// ========== PDF Download ==========
 function downloadPDF(){
   const element=document.getElementById("resultGrid");
   const opt={
@@ -320,6 +277,17 @@ function downloadPDF(){
     jsPDF:{unit:"in",format:"a4",orientation:"portrait"}
   };
   html2pdf().set(opt).from(element).save();
+}
+
+const resultParams = new URLSearchParams(location.search);
+if(resultParams.has('class') && resultParams.has('section') && resultParams.has('roll')){
+  document.getElementById('class').value = resultParams.get('class');
+  document.getElementById('section').value = resultParams.get('section');
+  document.getElementById('roll').value = resultParams.get('roll');
+  document.getElementById('year').value = resultParams.get('year') || '2025';
+  updateSemesterOptions();
+  document.getElementById('semester').value = resultParams.get('semester') || '1';
+  showResult();
 }
 </script>
 

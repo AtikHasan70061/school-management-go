@@ -215,6 +215,7 @@ footer {
   <input type="text" id="parentContactInput" placeholder="Enter Parent Contact">
 
   <button onclick="addStudent()">➕ Add / Update Student</button>
+  <button type="button" onclick="resetStudentPassword()">Reset Student Password</button>
   <div id="message"></div>
   <br>
   <button style="background:#f44336;" onclick="logout()">🚪 Logout</button>
@@ -224,25 +225,46 @@ footer {
   &copy; 2025 Green Valley High School
 </footer>
 
+<script src="api.js"></script>
 <script>
 // ---------- LOGIN ----------
-function login(){
-  const user = document.getElementById("loginUser").value.trim();
-  const pass = document.getElementById("loginPass").value.trim();
+function showPanel(isAdmin) {
+  document.getElementById("loginPage").style.display = isAdmin ? "none" : "block";
+  document.getElementById("mainPage").style.display = isAdmin ? "block" : "none";
+}
 
-  if(user==="admin" && pass==="12345"){
-    document.getElementById("loginPage").style.display="none";
-    document.getElementById("mainPage").style.display="block";
-  }else{
-    document.getElementById("loginMsg").innerHTML=`<div class="error">❌ Invalid Username or Password</div>`;
+schoolApi.request("/api/me").then(function(user) {
+  showPanel(user.role === "admin");
+}).catch(function(error) {
+  if(error.status !== 401){
+    document.getElementById("loginMsg").textContent = error.message;
+  }
+});
+
+async function login(){
+  const user = document.getElementById("loginUser").value.trim();
+  const pass = document.getElementById("loginPass").value;
+  try {
+    await schoolApi.request("/api/login", {
+      method: "POST",
+      body: { role: "admin", username: user, password: pass }
+    });
+    showPanel(true);
+    document.getElementById("loginMsg").textContent = "";
+  } catch(error) {
+    document.getElementById("loginMsg").textContent = error.message;
   }
 }
 
-function logout(){
-  document.getElementById("mainPage").style.display="none";
-  document.getElementById("loginPage").style.display="block";
-  document.getElementById("loginUser").value="";
-  document.getElementById("loginPass").value="";
+async function logout(){
+  try {
+    await schoolApi.request("/api/logout", { method: "POST" });
+    showPanel(false);
+    document.getElementById("loginUser").value = "";
+    document.getElementById("loginPass").value = "";
+  } catch(error) {
+    document.getElementById("message").textContent = error.message;
+  }
 }
 
 // ---------- YEAR DROPDOWN ----------
@@ -263,9 +285,7 @@ function getSubjects(cls){
   }
 }
 
-let students = JSON.parse(localStorage.getItem("studentsData")) || [];
-
-function addStudent(){
+async function addStudent(){
   const year = parseInt(document.getElementById("yearInput").value);
   const name = document.getElementById("nameInput").value.trim();
   const cls = parseInt(document.getElementById("classSelect").value);
@@ -300,18 +320,42 @@ function addStudent(){
     parentContact: parentContact,
     marks:{[year]:{"1":marksObj}}, 
     presentDays:0,
-    img: "default.jpg"
+    img: "school-building.png"
   };
 
-  const index = students.findIndex(s=> s.class==cls && s.section==sec && s.roll==roll);
-  if(index>=0){
-    students[index] = newStudent;
-  }else{
-    students.push(newStudent);
+  try {
+    await schoolApi.request("/api/students", { method: "POST", body: newStudent });
+    const message = document.getElementById("message");
+    message.textContent = `Student saved successfully! (Roll ${roll}, Class ${cls}${sec}, Year ${year}). New students receive temporary password 12345; updates keep the existing password.`;
+    message.className = "success";
+  } catch(error) {
+    const message = document.getElementById("message");
+    message.textContent = error.message;
+    message.className = "error";
   }
+}
 
-  localStorage.setItem("studentsData", JSON.stringify(students));
-  document.getElementById("message").innerHTML = `<div class="success">✅ Student saved successfully! (Roll ${roll}, Class ${cls}${sec}, Year ${year})</div>`;
+async function resetStudentPassword(){
+  const classValue = document.getElementById("classSelect").value;
+  const section = document.getElementById("sectionSelect").value;
+  const roll = Number(document.getElementById("rollInput").value);
+  const message = document.getElementById("message");
+  if(!roll){
+    message.textContent = "Enter the student's class, section and roll first.";
+    message.className = "error";
+    return;
+  }
+  try {
+    await schoolApi.request(`/api/students/${classValue}/${section}/${roll}/password`, {
+      method: "PUT",
+      body: { newPassword: "12345" }
+    });
+    message.textContent = "Password reset. The temporary password is 12345.";
+    message.className = "success";
+  } catch(error) {
+    message.textContent = error.message;
+    message.className = "error";
+  }
 }
 </script>
 

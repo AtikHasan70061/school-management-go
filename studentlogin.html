@@ -50,8 +50,8 @@
     <ul class="small-muted">
       <li>Default password for all students: <strong>12345</strong>.</li>
       <li>After first login you can change your password from your profile page.</li>
-      <li>If you forget your password, use the <em>Forgot Password</em> flow below to reset it (you only need class/section/roll to verify).</li>
-      <li>All data is stored locally in your browser (localStorage). It's just a demo/test setup.</li>
+      <li>If you forget your password, contact the school admin to reset it securely.</li>
+      <li>Student data is stored in the school's SQLite database.</li>
     </ul>
     <hr style="margin:14px 0"/>
     <h3>Quick test</h3>
@@ -104,31 +104,8 @@
 <div id="forgotModal" class="modal" role="dialog" aria-hidden="true">
   <div class="panel" role="document">
     <h3>Forgot / Reset Password</h3>
-    <p class="small-muted">Provide Class, Section & Roll to verify your account and set a new password.</p>
-
-    <label>Class</label>
-    <select id="fClass"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
-
-    <div style="display:flex; gap:10px; margin-top:8px;">
-      <select id="fSection"><option value="">Select</option><option>A</option><option>B</option><option>C</option></select>
-      <input id="fRoll" type="number" min="1" max="50" placeholder="Roll">
-    </div>
-
-    <div id="forgotStep1" style="margin-top:12px;">
-      <button class="btn primary" onclick="verifyForgot()">Verify</button>
-      <button class="btn secondary" onclick="closeForgot()">Cancel</button>
-    </div>
-
-    <div id="forgotStep2" style="margin-top:12px; display:none;">
-      <p class="small-muted">Student found: <span id="foundName"></span></p>
-      <label>New Password</label>
-      <input id="newPass" type="password" placeholder="Enter new password">
-      <div style="margin-top:10px;">
-        <button class="btn primary" onclick="resetPassword()">Set New Password</button>
-        <button class="btn secondary" onclick="closeForgot()">Close</button>
-      </div>
-    </div>
-
+    <p class="small-muted">Ask the school admin to reset your password. The admin can reset it from the Admission Controller page.</p>
+    <button class="btn secondary" onclick="closeForgot()">Close</button>
     <div id="forgotMsg" class="message"></div>
   </div>
 </div>
@@ -136,116 +113,46 @@
 <footer style="max-width:920px;margin:20px auto;color:#555;">
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;">
     <div>© 2025 Green Valley High School</div>
-    <div>Data stored locally for demo purposes</div>
+    <div>Data stored securely by the school server</div>
   </div>
 </footer>
 
+<script src="api.js"></script>
 <script>
-/* ========== utility: initialize 1500 students if not present ========== */
-function initialSeed(){
-  if(localStorage.getItem('studentsData')) return;
-  const students = [];
-  const classes = [1,2,3,4,5,6,7,8,9,10];
-  const sections = ['A','B','C'];
-  classes.forEach(cls=>{
-    sections.forEach(sec=>{
-      for(let r=1;r<=50;r++){
-        // build marks for 2025 sem1 by default
-        const marksObj = {};
-        const subs = (cls<=5) ? ["Math","English","Bangla","Science","ICT","Arts","Sports"] : ["Math","English","Bangla","Physics","Chemistry","Biology","ICT","History","Geography","Economics","Arts","Sports","Religion","Social Science"];
-        subs.forEach(s => marksObj[s] = Math.floor(Math.random()*41)+60); // 60-100
-        students.push({
-          name:`Student_${cls}${sec}${String(r).padStart(2,'0')}`,
-          class:String(cls),
-          section:sec,
-          roll:String(r),
-          id:`C${cls}${sec}${String(r).padStart(3,'0')}`,
-          marks: { "2025": { "1": marksObj } }, // default marks
-          presentDays: Math.floor(Math.random()*11)+110,
-          password: "12345",
-          activities: ["No activities recorded"]
-        });
-      }
-    });
-  });
-  localStorage.setItem('studentsData', JSON.stringify(students));
-}
-initialSeed();
-
-/* ========== login logic ========== */
-function findStudent(cls, sec, roll){
-  const list = JSON.parse(localStorage.getItem('studentsData')||"[]");
-  return list.find(s => s.class==String(cls) && s.section==String(sec) && s.roll==String(roll));
-}
-
-function doLogin(){
+async function doLogin(){
   const cls = document.getElementById('classSelect').value;
   const sec = document.getElementById('sectionSelect').value;
-  const roll = document.getElementById('rollInput').value && String(parseInt(document.getElementById('rollInput').value));
+  const roll = Number(document.getElementById('rollInput').value);
   const pass = document.getElementById('passwordInput').value || "";
 
   const msg = document.getElementById('loginMessage');
   msg.textContent = ""; msg.className="message";
 
-  if(!cls || !sec || !roll){
+  if(!cls || !sec || !roll || !pass){
     msg.textContent = "Fill Class, Section and Roll.";
     msg.classList.add('danger'); return;
   }
-  const stu = findStudent(cls,sec,roll);
-  if(!stu){ msg.textContent = "No student found with given details."; msg.classList.add('danger'); return; }
-
-  if(stu.password !== pass){
-    msg.textContent = "Invalid password."; msg.classList.add('danger'); return;
+  try {
+    await schoolApi.request('/api/login', {
+      method: 'POST',
+      body: { role: 'student', class: Number(cls), section: sec, roll, password: pass }
+    });
+  } catch (error) {
+    msg.textContent = error.message;
+    msg.classList.add('danger');
+    return;
   }
 
-  // success -> save session and redirect to profile page
-  sessionStorage.setItem('loggedStudentClass', cls);
-  sessionStorage.setItem('loggedStudentSection', sec);
-  sessionStorage.setItem('loggedStudentRoll', roll);
-  // small session flag
-  sessionStorage.setItem('isStudentLogged', '1');
   msg.textContent = "Login successful. Redirecting...";
   msg.classList.add('success');
   setTimeout(()=> window.location.href = 'studentprofile.html', 700);
 }
 
-/* ========== Forgot / Reset ========== */
-function openForgot(){ document.getElementById('forgotModal').classList.add('show'); document.getElementById('forgotMsg').textContent=""; document.getElementById('forgotStep2').style.display='none'; }
+function openForgot(){
+  document.getElementById('forgotModal').classList.add('show');
+  document.getElementById('forgotMsg').textContent = "Please contact the school admin to reset your password.";
+}
 function closeForgot(){ document.getElementById('forgotModal').classList.remove('show'); document.getElementById('forgotMsg').textContent=""; }
-
-function verifyForgot(){
-  const cls = document.getElementById('fClass').value;
-  const sec = document.getElementById('fSection').value;
-  const roll = document.getElementById('fRoll').value && String(parseInt(document.getElementById('fRoll').value));
-  const msg = document.getElementById('forgotMsg'); msg.textContent='';
-  if(!cls||!sec||!roll){ msg.textContent="Provide class, section and roll."; msg.className='message danger'; return; }
-  const stu = findStudent(cls,sec,roll);
-  if(!stu){ msg.textContent="Student not found."; msg.className='message danger'; return; }
-  document.getElementById('foundName').textContent = `${stu.name} (ID: ${stu.id})`;
-  document.getElementById('forgotStep2').style.display='block';
-  document.getElementById('forgotStep1').style.display='none';
-  msg.textContent = '';
-}
-
-function resetPassword(){
-  const cls = document.getElementById('fClass').value;
-  const sec = document.getElementById('fSection').value;
-  const roll = document.getElementById('fRoll').value && String(parseInt(document.getElementById('fRoll').value));
-  const newPass = document.getElementById('newPass').value || '';
-  const msg = document.getElementById('forgotMsg'); msg.textContent='';
-
-  if(newPass.length < 4){ msg.textContent = "Password should be at least 4 characters."; msg.className='message danger'; return; }
-
-  const list = JSON.parse(localStorage.getItem('studentsData')||"[]");
-  const idx = list.findIndex(s => s.class==String(cls) && s.section==String(sec) && s.roll==String(roll));
-  if(idx === -1){ msg.textContent = "Student not found (unexpected)."; msg.className='message danger'; return; }
-
-  list[idx].password = newPass;
-  localStorage.setItem('studentsData', JSON.stringify(list));
-  msg.textContent = "Password updated successfully.";
-  msg.className = 'message success';
-  setTimeout(()=>{ closeForgot(); }, 900);
-}
 </script>
 </body>
 </html>

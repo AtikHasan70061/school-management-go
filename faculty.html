@@ -69,6 +69,7 @@ nav ul li a.active { text-decoration:underline;}
 
 <footer style="text-align:center; padding:10px;">&copy; 2025 Green Valley High School</footer>
 
+<script src="api.js"></script>
 <script>
 const firstNames = ["Md.", "Tanvir", "Rakib", "Shahana", "Farhana", "Abdul", "Sohana", "Karim", "Arif", "Fatema"];
 const lastNames = ["Hasan","Akter","Chowdhury","Alam","Rahman","Haque","Khan","Siddique","Majumder","Islam"];
@@ -99,7 +100,7 @@ for(let i=1; i<=100; i++){
   const experience = experiences[i%6];
   const project = projects[i%6];
    
-  const img = `faculty${i%10+1}.jpg`;
+  const img = `Pic_project/${i%15+1}.jpg`;
 
   const member = {name,subject,sscSchool,hscCollege,honoursSubject,mastersSubject,university,bloodGroup,contact,location,experience,project,img};
   facultyMembers.push(member);
@@ -149,23 +150,34 @@ function closeModal(){
 
 // After auto-generating 100 members...
 
-// ✅ Load manually added faculties from localStorage
-const savedFaculties = JSON.parse(localStorage.getItem('manualFaculty')) || [];
-
-savedFaculties.forEach(member => {
-  const div = document.createElement('div');
-  div.className = 'faculty-item';
-  div.innerHTML = `
-    <img src="${member.img}" alt="${member.name}">
-    <div class="faculty-info">
-      <p><a>${member.name}</a></p>
-      <p><strong>Subject:</strong> ${member.subject}</p>
-      <p><strong>Blood Group:</strong> ${member.bloodGroup}</p>
-      <p><strong>Contact:</strong> ${member.contact}</p>
-    </div>
-  `;
-  div.querySelector('a').onclick = () => openModal(member);
-  facultyList.appendChild(div);
+schoolApi.request('/api/faculty').then(function(savedFaculties) {
+  savedFaculties.forEach(member => {
+    const div = document.createElement('div');
+    div.className = 'faculty-item';
+    const image = document.createElement('img');
+    image.src = member.img || 'school-building.png';
+    image.alt = member.name;
+    const info = document.createElement('div');
+    info.className = 'faculty-info';
+    const name = document.createElement('p');
+    const nameLink = document.createElement('a');
+    nameLink.textContent = member.name;
+    name.appendChild(nameLink);
+    const subject = document.createElement('p');
+    subject.textContent = `Subject: ${member.subject}`;
+    const bloodGroup = document.createElement('p');
+    bloodGroup.textContent = `Blood Group: ${member.bloodGroup || ''}`;
+    const contact = document.createElement('p');
+    contact.textContent = `Contact: ${member.contact || ''}`;
+    info.append(name, subject, bloodGroup, contact);
+    div.append(image, info);
+    nameLink.addEventListener('click', () => openModal(member));
+    facultyList.appendChild(div);
+  });
+}).catch(function(error) {
+  const message = document.createElement('p');
+  message.textContent = `Unable to load faculty records: ${error.message}`;
+  facultyList.appendChild(message);
 });
 
 

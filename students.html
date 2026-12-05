@@ -74,6 +74,17 @@ nav ul li a.active {
   background: #2E7D32; 
   transform: scale(1.05);
 }
+#search-bar button:disabled {
+  background:#9e9e9e;
+  cursor:wait;
+  transform:none;
+}
+#studentStatus {
+  min-height:1.5em;
+  margin:0 20px;
+  text-align:center;
+  color:#333;
+}
 
 /* Student Cards */
 #studentGrid { 
@@ -147,7 +158,7 @@ nav ul li a.active {
       <li><a href="index.html">Home</a></li>
       <li><a href="faculty.html">Faculty</a></li>
       <li><a href="students.html" class="active">Students</a></li>
-      <li><a href="admission.html">Admission</a></li>
+      <li><a href="admission_controller.html">Admission</a></li>
     </ul>
   </nav>
 </header>
@@ -180,8 +191,10 @@ nav ul li a.active {
 
     <input type="number" id="rollInput" placeholder="Roll Number">
 
-    <button onclick="searchStudent()">Search</button>
+    <button id="searchButton" disabled>Loading students...</button>
   </div>
+
+  <p id="studentStatus" role="status" aria-live="polite">Loading student records...</p>
 
   <!-- Student Grid -->
   <div id="studentGrid"></div>
@@ -191,54 +204,91 @@ nav ul li a.active {
   <p style="text-align:center;">&copy; 2025 Green Valley High School</p>
 </footer>
 
+<script src="api.js"></script>
 <script>
-// Load students from localStorage
-let students = JSON.parse(localStorage.getItem("studentsData")) || [];
+let students = [];
+let studentsLoaded = false;
 
-// Generate student cards
+document.getElementById('searchButton').addEventListener('click', function(){
+  if(studentsLoaded){
+    searchStudent();
+  } else {
+    loadStudents();
+  }
+});
+
 function generateStudentCards(){
   const studentGrid = document.getElementById('studentGrid');
-  studentGrid.innerHTML = ''; // clear previous
+  studentGrid.replaceChildren();
   students.forEach(stu => {
     const card = document.createElement('div');
     card.className = 'student-card';
     card.id = `stu-${stu.class}-${stu.section}-${stu.roll}`;
-    card.innerHTML = `
-      <img src="${stu.img || 'default.jpg'}" alt="${stu.name}">
-      <div class="student-info">
-        <p><strong>Name:</strong> ${stu.name}</p>
-        <p><strong>Class:</strong> ${stu.class}</p>
-        <p><strong>ID:</strong> ${stu.id}</p>
-        <p><strong>Section:</strong> ${stu.section}</p>
-        <p><strong>Roll:</strong> ${stu.roll}</p>
-        <p><strong>Blood Group:</strong> ${stu.bloodGroup || ''}</p>
-        <p><strong>Contact:</strong> ${stu.contact || ''}</p>
-        <p><strong>Address:</strong> ${stu.address || ''}</p>
-        <p><strong>Parent Name & Contact:</strong> ${stu.parentName || ''} (${stu.parentContact || ''})</p>
-        <button class="print-btn" onclick="printStudent('${stu.class}','${stu.section}','${stu.roll}')">Print Info</button>
-        <a href="student.result.html?class=${stu.class}&section=${stu.section}&roll=${stu.roll}" target="_blank">
-          <button class="result-btn">View Result</button>
-        </a>
-      </div>
-    `;
+    const info = document.createElement('div');
+    info.className = 'student-info';
+    const image = document.createElement('img');
+    image.src = stu.img || 'school-building.png';
+    image.alt = stu.name;
+    card.appendChild(image);
+
+    [['Name', stu.name], ['Class', stu.class], ['ID', stu.id], ['Section', stu.section], ['Roll', stu.roll]]
+      .forEach(([label, value]) => {
+        const paragraph = document.createElement('p');
+        const strong = document.createElement('strong');
+        strong.textContent = `${label}: `;
+        paragraph.append(strong, document.createTextNode(String(value)));
+        info.appendChild(paragraph);
+      });
+
+    const printButton = document.createElement('button');
+    printButton.className = 'print-btn';
+    printButton.textContent = 'Print Info';
+    printButton.addEventListener('click', () => printStudent(stu.class, stu.section, stu.roll));
+    const resultLink = document.createElement('a');
+    const params = new URLSearchParams({ class: stu.class, section: stu.section, roll: stu.roll });
+    resultLink.href = `student.result.html?${params.toString()}`;
+    resultLink.target = '_blank';
+    resultLink.className = 'result-btn';
+    resultLink.textContent = 'View Result';
+    info.append(printButton, resultLink);
+    card.appendChild(info);
     studentGrid.appendChild(card);
   });
 }
 
-// Initial generation
-generateStudentCards();
-
-// Listen to storage changes (for auto update if Admission.html adds a student)
-window.addEventListener('storage', () => {
-  students = JSON.parse(localStorage.getItem("studentsData")) || [];
+async function loadStudents(){
+  const studentGrid = document.getElementById('studentGrid');
+  const searchButton = document.getElementById('searchButton');
+  const studentStatus = document.getElementById('studentStatus');
+  searchButton.disabled = true;
+  searchButton.textContent = 'Loading students...';
+  studentStatus.textContent = 'Loading student records...';
+  try {
+    students = await schoolApi.request('/api/students');
+  } catch(error) {
+    studentGrid.replaceChildren();
+    searchButton.disabled = false;
+    searchButton.textContent = 'Retry';
+    studentStatus.textContent = `Unable to load students: ${error.message}`;
+    return;
+  }
   generateStudentCards();
-});
+  studentsLoaded = true;
+  searchButton.disabled = false;
+  searchButton.textContent = 'Search';
+  studentStatus.textContent = students.length
+    ? `${students.length} student records loaded.`
+    : 'No student records found.';
+}
+
+loadStudents();
 
 // Search function
 function searchStudent(){
   const cls = document.getElementById('classSelect').value;
   const sec = document.getElementById('sectionSelect').value;
   const roll = document.getElementById('rollInput').value;
+  const studentStatus = document.getElementById('studentStatus');
 
   document.querySelectorAll('.student-card').forEach(c => c.style.display='none');
 
@@ -246,12 +296,13 @@ function searchStudent(){
     const card = document.getElementById(`stu-${cls}-${sec}-${roll}`);
     if(card){
       card.style.display='flex';
+      studentStatus.textContent = 'Student found.';
       card.scrollIntoView({behavior:"smooth"});
     } else {
-      alert('Student not found!');
+      studentStatus.textContent = 'Student not found. Check class, section and roll number.';
     }
   } else {
-    alert('Please select class, section and enter roll number.');
+    studentStatus.textContent = 'Please select class and section, then enter a roll number.';
   }
 }
 

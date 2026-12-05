@@ -4,7 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gallery - My School/College</title>
-<link rel="stylesheet" href="css/style.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; color: #183126; background: #f4f8f5; }
+header, footer { padding: 18px 24px; color: white; background: #216b48; }
+header .container { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.logo { margin: 0; font-size: 1.5rem; }
+nav ul { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; padding: 0; list-style: none; }
+nav a { color: white; text-decoration: none; }
+nav a:hover, nav a.active { text-decoration: underline; }
+.container { width: min(1100px, 100%); margin: 0 auto; }
+.gallery { padding: 40px 24px; }
+.gallery h2 { margin: 0 0 24px; text-align: center; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.gallery-grid img { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px #18312624; }
+#lightbox-overlay { display: none; position: fixed; inset: 0; z-index: 5; align-items: center; justify-content: center; padding: 24px; background: #000c; }
+#lightbox-overlay img { max-width: min(100%, 1000px); max-height: 85vh; object-fit: contain; }
+#close { position: absolute; top: 16px; right: 24px; border: 0; color: white; background: transparent; font-size: 2.5rem; cursor: pointer; }
+footer { text-align: center; }
+@media (max-width: 600px) {
+  header .container { justify-content: center; }
+  nav ul { justify-content: center; gap: 12px; }
+}
+</style>
 </head>
 <body>
 <header>
@@ -12,11 +34,11 @@
         <h1 class="logo">My School/College</h1>
         <nav>
             <ul>
-                <li><a href="index.html#home">Home</a></li>
-                <li><a href="about.html#about">About</a></li>
-                <li><a href="courses.html#courses">Courses</a></li>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="students.html">Students</a></li>
                 <li><a href="gallery.html#gallery" class="active">Gallery</a></li>
-                <li><a href="contact.html#contact">Contact</a></li>
+                <li><a href="contact.html">Contact</a></li>
             </ul>
         </nav>
     </div>
@@ -26,18 +48,17 @@
     <div class="container">
         <h2>Gallery</h2>
         <div class="gallery-grid">
-            <img src="images/photo1.jpg" alt="Photo 1" class="lightbox">
-            <img src="images/photo2.jpg" alt="Photo 2" class="lightbox">
-            <img src="images/photo3.jpg" alt="Photo 3" class="lightbox">
-            <img src="images/photo4.jpg" alt="Photo 4" class="lightbox">
+            <img src="Pic_project/1.jpg" alt="School event photo 1" class="lightbox">
+            <img src="Pic_project/2.jpg" alt="School event photo 2" class="lightbox">
+            <img src="Pic_project/3.jpg" alt="School event photo 3" class="lightbox">
+            <img src="Pic_project/4.jpg" alt="School event photo 4" class="lightbox">
         </div>
     </div>
 </section>
 
-<!-- Lightbox Overlay -->
-<div id="lightbox-overlay">
-    <span id="close">&times;</span>
-    <img id="lightbox-img" src="">
+<div id="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Gallery image">
+    <button id="close" type="button" aria-label="Close image">&times;</button>
+    <img id="lightbox-img" alt="">
 </div>
 
 <footer>
@@ -46,6 +67,30 @@
     </div>
 </footer>
 
-<script src="js/script.js"></script>
+<script>
+const overlay = document.getElementById('lightbox-overlay');
+const lightboxImage = document.getElementById('lightbox-img');
+
+document.querySelectorAll('.lightbox').forEach(image => {
+    image.addEventListener('click', () => {
+        lightboxImage.src = image.src;
+        lightboxImage.alt = image.alt;
+        overlay.style.display = 'flex';
+    });
+});
+
+function closeLightbox() {
+    overlay.style.display = 'none';
+    lightboxImage.removeAttribute('src');
+}
+
+document.getElementById('close').addEventListener('click', closeLightbox);
+overlay.addEventListener('click', event => {
+    if (event.target === overlay) closeLightbox();
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeLightbox();
+});
+</script>
 </body>
 </html>

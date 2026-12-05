@@ -62,6 +62,7 @@
       <input id="newPass2" type="password" placeholder="Confirm new password" style="margin-top:6px;">
       <div class="flex" style="margin-top:6px;">
         <button class="btn warn" onclick="changePassword()">Change Password</button>
+        <a href="gpa.html" class="btn warn">CALCULATE GPA</a>
         <div id="pwMsg"></div>
       </div>
     </div>
@@ -115,32 +116,20 @@
   </div>
 </div>
 
+<script src="api.js"></script>
 <script>
-function loadStudents(){ return JSON.parse(localStorage.getItem('studentsData')||'[]'); }
-function saveStudents(arr){ localStorage.setItem('studentsData', JSON.stringify(arr)); }
+let student = null;
 
-/* ===== Seed ===== */
-(function ensureSeed(){
-  if(localStorage.getItem('studentsData')) return;
-  const students=[];
-  const classes=[1,2,3,4,5,6,7,8,9,10]; const sections=['A','B','C'];
-  classes.forEach(cls=>{sections.forEach(sec=>{for(let r=1;r<=50;r++){
-    const marksObj={}; const subs=(cls<=5)?["Math","English","Bangla","Science","ICT","Arts","Sports"]:["Math","English","Bangla","Physics","Chemistry","Biology","ICT","History","Geography","Economics","Arts","Sports","Religion","Social Science"];
-    subs.forEach(s=>marksObj[s]=Math.floor(Math.random()*41)+60);
-    students.push({name:`Student_${cls}${sec}${String(r).padStart(2,'0')}`,class:String(cls),section:sec,roll:String(r),id:`C${cls}${sec}${String(r).padStart(3,'0')}`,marks:{"2025":{"1":marksObj}},presentDays:Math.floor(Math.random()*11)+110,password:"12345",activities:["No activities recorded"],contact:"",email:"",guardianContact:"",address:"",city:"",postalCode:"",parentName:"",sectionTeacher:"",house:"",dob:"",photo:""});
-  }})});
-  localStorage.setItem('studentsData',JSON.stringify(students));
-})();
-
-/* ===== Session ===== */
-if(sessionStorage.getItem('isStudentLogged')!=='1'){alert('Please login first.');window.location.href='studentlogin.html';}
-const cls=sessionStorage.getItem('loggedStudentClass');
-const sec=sessionStorage.getItem('loggedStudentSection');
-const roll=sessionStorage.getItem('loggedStudentRoll');
-
-let students=loadStudents();
-let student=students.find(s=>s.class==cls && s.section==sec && s.roll==roll);
-if(!student){alert('Student not found');window.location.href='studentlogin.html';}
+async function initializeProfile(){
+  try {
+    student = await schoolApi.request('/api/students/me');
+    loadProfile();
+    renderMarksView();
+  } catch(error) {
+    alert(error.status === 401 ? 'Please login first.' : error.message);
+    window.location.href = 'studentlogin.html';
+  }
+}
 
 function loadProfile(){
   document.getElementById('stuName').textContent=student.name;
@@ -159,65 +148,122 @@ function loadProfile(){
   document.getElementById('infoHouse').value=student.house||'';
   document.getElementById('infoDOB').value=student.dob||'';
   document.getElementById('activitiesInput').value=Array.isArray(student.activities)?student.activities.join("\n"):'';
-  if(student.photo) document.getElementById('profPic').style.backgroundImage=`url(${student.photo})`; 
+  document.getElementById('profPic').style.backgroundImage = student.photo ? `url("${student.photo}")` : '';
 }
-loadProfile();
 
-function saveProfile(){
-  student.name=document.getElementById('infoName').value.trim();
-  student.email=document.getElementById('infoEmail').value.trim();
-  student.contact=document.getElementById('infoContact').value.trim();
-  student.guardianContact=document.getElementById('infoGuardianContact').value.trim();
-  student.address=document.getElementById('infoAddress').value.trim();
-  student.city=document.getElementById('infoCity').value.trim();
-  student.postalCode=document.getElementById('infoPostal').value.trim();
-  student.parentName=document.getElementById('infoParent').value.trim();
-  student.sectionTeacher=document.getElementById('infoTeacher').value.trim();
-  student.house=document.getElementById('infoHouse').value.trim();
-  student.dob=document.getElementById('infoDOB').value;
-  student.activities=document.getElementById('activitiesInput').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  students=students.map(s=>(s.class==student.class && s.section==student.section && s.roll==student.roll)?student:s);
-  saveStudents(students);
-  document.getElementById('saveMsg').textContent="Profile saved!";
-  setTimeout(()=>document.getElementById('saveMsg').textContent='',1500);
-  loadProfile();
+function profileInput(){
+  return {
+    name: document.getElementById('infoName').value.trim(),
+    email: document.getElementById('infoEmail').value.trim(),
+    contact: document.getElementById('infoContact').value.trim(),
+    guardianContact: document.getElementById('infoGuardianContact').value.trim(),
+    address: document.getElementById('infoAddress').value.trim(),
+    city: document.getElementById('infoCity').value.trim(),
+    postalCode: document.getElementById('infoPostal').value.trim(),
+    parentName: document.getElementById('infoParent').value.trim(),
+    sectionTeacher: document.getElementById('infoTeacher').value.trim(),
+    house: document.getElementById('infoHouse').value.trim(),
+    dob: document.getElementById('infoDOB').value,
+    activities: document.getElementById('activitiesInput').value.split('\n').map(value=>value.trim()).filter(Boolean),
+    photo: student.photo || ''
+  };
+}
+
+async function saveProfile(){
+  const message = document.getElementById('saveMsg');
+  try {
+    student = await schoolApi.request('/api/students/me', {
+      method: 'PUT',
+      body: profileInput()
+    });
+    message.textContent = "Profile saved!";
+    loadProfile();
+  } catch(error) {
+    message.textContent = error.message;
+  }
 }
 
 function renderMarksView(){
+  if(!student) return;
   const year=document.getElementById('viewYear').value||"2025";
   const sem=document.getElementById('viewSem').value||"1";
   const marksArea=document.getElementById('marksArea');marksArea.innerHTML='';
   const summary=document.getElementById('marksSummary');summary.textContent='';
   if(!student.marks||!student.marks[year]||!student.marks[year][sem]){marksArea.innerHTML='<div style="color:#c62828;font-weight:700">No marks found</div>';return;}
   const marks=student.marks[year][sem];let total=0,count=0;
-  for(const sub in marks){const val=marks[sub];total+=val;count++;const color=(val>=80)?'#2e7d32':(val>=60)?'#f57c00':'#c62828';const fill=`<div class="subject-fill" style="width:${val}%;background:${color}">${val}</div>`;marksArea.insertAdjacentHTML('beforeend',`<div class="subject-item"><div style="width:35%">${sub}</div><div class="subject-bar">${fill}</div></div>`);}
+  for(const sub in marks){const val=marks[sub];total+=val;count++;const color=(val>=80)?'#2e7d32':(val>=60)?'#f57c00':'#c62828';const fill=`<div class="subject-fill" style="width:${val}%;background:${color}">${val}</div>`;marksArea.insertAdjacentHTML('beforeend',`<div class="subject-item"><div style="width:35%">${schoolApi.escapeHTML(sub)}</div><div class="subject-bar">${fill}</div></div>`);}
   summary.textContent=`Total: ${total} / ${count*100}  —  Percentage: ${((total/(count*100))*100).toFixed(2)}%`;
 }
-renderMarksView();
 
-function changePassword(){
+async function changePassword(){
   const cur=document.getElementById('currentPass').value,n1=document.getElementById('newPass1').value,n2=document.getElementById('newPass2').value;
   const pm=document.getElementById('pwMsg');pm.textContent='';
   if(!cur||!n1||!n2){pm.textContent="Fill all fields";pm.style.color='red';return;}
-  if(cur!==student.password){pm.textContent="Current password incorrect";pm.style.color='red';return;}
   if(n1.length<4){pm.textContent="New password min 4 chars";pm.style.color='red';return;}
   if(n1!==n2){pm.textContent="New password mismatch";pm.style.color='red';return;}
-  student.password=n1;
-  students=students.map(s=>(s.class==student.class && s.section==student.section && s.roll==student.roll)?student:s);
-  saveStudents(students);
-  pm.textContent="Password changed successfully";pm.style.color='green';
-  document.getElementById('currentPass').value='';document.getElementById('newPass1').value='';document.getElementById('newPass2').value='';
+  try {
+    await schoolApi.request('/api/students/me/password', {
+      method: 'PUT',
+      body: { currentPassword: cur, newPassword: n1 }
+    });
+    pm.textContent="Password changed successfully";pm.style.color='green';
+    document.getElementById('currentPass').value='';document.getElementById('newPass1').value='';document.getElementById('newPass2').value='';
+  } catch(error) {
+    pm.textContent=error.message;pm.style.color='red';
+  }
 }
 
-function uploadPic(e){
-  const reader=new FileReader();
-  reader.onload=function(){document.getElementById('profPic').style.backgroundImage=`url(${reader.result})`;student.photo=reader.result;students=students.map(s=>(s.class==student.class && s.section==student.section && s.roll==student.roll)?student:s);saveStudents(students);}
-  reader.readAsDataURL(e.target.files[0]);
+function uploadPic(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/') || file.size > 4 * 1024 * 1024){
+    document.getElementById('saveMsg').textContent = 'Choose an image smaller than 4 MB.';
+    event.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = async function(){
+    student.photo = reader.result;
+    document.getElementById('profPic').style.backgroundImage = `url("${reader.result}")`;
+    await saveProfile();
+  };
+  reader.onerror = function(){
+    document.getElementById('saveMsg').textContent = 'Could not read the selected image.';
+  };
+  reader.readAsDataURL(file);
 }
 
-function goToResults(){sessionStorage.setItem('studentResultClass',student.class);sessionStorage.setItem('studentResultSection',student.section);sessionStorage.setItem('studentResultRoll',student.roll);sessionStorage.setItem('studentResultYear',document.getElementById('viewYear').value||'2025');sessionStorage.setItem('studentResultSem',document.getElementById('viewSem').value||'1');window.open('studentresult.html','_blank');}
-function printProfile(){const html=`<html><head><title>Profile - ${student.name}</title><style>body{font-family:Arial;padding:20px}</style></head><body><h2>${student.name}</h2><p><b>ID:</b>${student.id}</p><p><b>Class / Section / Roll:</b>${student.class} - ${student.section} - ${student.roll}</p><p><b>Attendance:</b>${student.presentDays}/120</p><h3>Details</h3><pre>${JSON.stringify(student,null,2)}</pre></body></html>`;const w=window.open('','', 'height=700,width=900');w.document.write(html);w.document.close();w.print();}
-function logout(){sessionStorage.clear();window.location.href='studentlogin.html';}
+function goToResults(){
+  if(!student) return;
+  const params = new URLSearchParams({
+    class: student.class,
+    section: student.section,
+    roll: student.roll,
+    year: document.getElementById('viewYear').value || '2025',
+    semester: document.getElementById('viewSem').value || '1'
+  });
+  window.open(`student.result.html?${params.toString()}`, '_blank');
+}
+
+function printProfile(){
+  if(!student) return;
+  const escape = schoolApi.escapeHTML;
+  const html=`<html><head><title>Profile - ${escape(student.name)}</title><style>body{font-family:Arial;padding:20px}</style></head><body><h2>${escape(student.name)}</h2><p><b>ID:</b>${escape(student.id)}</p><p><b>Class / Section / Roll:</b>${escape(student.class)} - ${escape(student.section)} - ${escape(student.roll)}</p><p><b>Attendance:</b>${escape(student.presentDays)}/120</p><h3>Details</h3><pre>${escape(JSON.stringify(student,null,2))}</pre></body></html>`;
+  const w=window.open('', '', 'height=700,width=900');
+  if(!w) return;
+  w.document.write(html);w.document.close();w.print();
+}
+
+async function logout(){
+  try {
+    await schoolApi.request('/api/logout', { method: 'POST' });
+    window.location.href='studentlogin.html';
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+initializeProfile();
 </script>
 </body>
 </html>

@@ -55,6 +55,7 @@
     .exam:hover { background:#ef6c00 !important; }
     .admission { background:#9c27b0 !important; }
     .admission:hover { background:#7b1fa2 !important; }
+    .login-hint { color:#555; line-height:1.5; }
   </style>
 </head>
 <body>
@@ -65,11 +66,12 @@
 
 <div class="container">
   <h2>Select Login Type</h2>
+  <p class="login-hint">Admin, Admission Controller and Exam Controller share the Go server credentials. Student login is separate.</p>
   <div class="login-options">
     <a href="studentlogin.html" class="student">🎓 Student Login</a>
-    <a href="C:\Users\HP\Desktop\WEBSITE\exam_controller.html" class="exam">📊 Exam Controller Login</a>
-    <a href="C:\Users\HP\Desktop\WEBSITE\admission_controller.html" class="admission">📋 Admission Controller Login</a>
-        <a href="admin.html" class="admin">🎓 Admin Login</a>
+    <a href="exam_controller.html" class="exam">📊 Exam Controller Login</a>
+    <a href="admission_controller.html" class="admission">📋 Admission Controller Login</a>
+        <a href="admin.html" class="admin">🎓 Register Login</a>
 
   </div>
 </div>

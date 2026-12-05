@@ -97,7 +97,7 @@
 <header>
   <div>
     <h1>Green Valley High School — Payments</h1>
-    <div class="hint">Secure demo — payments are stored locally (no real money).</div>
+    <div class="hint">Demo payment history is saved on the school server; no real money is charged.</div>
   </div>
   <div style="display:flex;gap:10px;align-items:center;">
     <button class="btn ghost" id="backBtn">← Back</button>
@@ -235,7 +235,7 @@
         </table>
 
         <div style="margin-top:10px; display:flex; gap:8px;">
-          <button class="btn ghost" id="clearHistory">Clear All (Admin)</button>
+          <button class="btn ghost" id="clearHistory">Clear My History</button>
           <button class="btn ghost" id="downloadAll">Export CSV</button>
         </div>
       </div>
@@ -243,17 +243,15 @@
 
     <div class="card" style="margin-top:14px;">
       <h3>Help & Info</h3>
-      <p class="small" style="margin:0;">This is a demo-only payment interface. All payment records are stored in your browser's localStorage under the key <code>payments_v1</code>. No external gateway is used.</p>
+      <p class="small" style="margin:0;">This is a demo-only payment interface. Payment records are stored in the school database. No external gateway is used.</p>
     </div>
   </aside>
 </section>
 
+<script src="api.js"></script>
 <script>
 /* =========================
-   Payment Page JS - v1.0
-   - Uses localStorage for persistence
-   - Expects sessionStorage keys set by login:
-     loggedStudentClass, loggedStudentSection, loggedStudentRoll
+   Payment records are stored by the Go backend for the logged-in student.
    ========================= */
 
 /* ---------- utilities: fee catalogue ---------- */
@@ -274,23 +272,10 @@ const feeMatrix = {
 
 const feeTypes = Object.keys(feeMatrix);
 
-/* ---------- storage helpers ---------- */
-function getPaymentsStore(){
-  return JSON.parse(localStorage.getItem('payments_v1') || '{}');
-}
-function setPaymentsStore(obj){
-  localStorage.setItem('payments_v1', JSON.stringify(obj));
-}
+let currentStudent = null;
+let paymentRecords = [];
 
-/* ---------- find student ---------- */
-function findStudentBySession(){
-  const cls = sessionStorage.getItem('loggedStudentClass');
-  const sec = sessionStorage.getItem('loggedStudentSection');
-  const roll = sessionStorage.getItem('loggedStudentRoll');
-  if(!cls || !sec || !roll) return null;
-  const list = JSON.parse(localStorage.getItem('studentsData')||'[]');
-  return list.find(s => s.class==String(cls) && s.section==String(sec) && s.roll==String(roll));
-}
+function findStudentBySession(){ return currentStudent; }
 
 /* ---------- helpers ---------- */
 function classGroupFor(c){
@@ -308,18 +293,17 @@ function feeAmountFor(classStr, feeType){
   return map[grp] || 0;
 }
 function formatAmount(a){ return `৳ ${Number(a).toLocaleString()}`; }
-function generateReceiptId(){
-  return 'R' + Math.random().toString(36).substr(2,9).toUpperCase();
-}
-
 /* ---------- UI wiring ---------- */
-document.addEventListener('DOMContentLoaded', () => {
-  const student = findStudentBySession();
-  if(!student){
-    alert('No logged-in student found — redirecting to login.');
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    currentStudent = await schoolApi.request('/api/students/me');
+    paymentRecords = await schoolApi.request('/api/payments');
+  } catch(error) {
+    alert(error.status === 401 ? 'Please log in first.' : error.message);
     window.location.href = 'studentlogin.html';
     return;
   }
+  const student = currentStudent;
 
   // populate header & meta
   document.getElementById('avatar').textContent = student.name.split('_').pop().toUpperCase();
@@ -346,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updatePricePreview();
 
   // history table
-  renderHistory(student.id);
+  renderHistory();
 
   // hook events
   feeSelect.addEventListener('change', updatePricePreview);
@@ -354,7 +338,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('saveDraft').addEventListener('click', handleSaveDraft);
   document.getElementById('viewHistory').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   document.getElementById('backBtn').addEventListener('click', ()=>{ window.location.href='studentprofile.html'; });
-  document.getElementById('logoutBtn').addEventListener('click', ()=>{ sessionStorage.clear(); window.location.href='studentlogin.html'; });
+  document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+    try {
+      await schoolApi.request('/api/logout', { method: 'POST' });
+      window.location.href='studentlogin.html';
+    } catch(error) {
+      document.getElementById('formMsg').textContent = error.message;
+    }
+  });
   document.getElementById('clearHistory').addEventListener('click', handleClearHistory);
   document.getElementById('downloadAll').addEventListener('click', handleExportCsv);
   document.getElementById('printReceipt').addEventListener('click', () => window.print());
@@ -378,46 +369,37 @@ function updatePricePreview(){
 }
 
 /* ---------- payment actions ---------- */
-function handlePayNow(){
+async function handlePayNow(){
   const feeType = document.getElementById('feeType').value;
   const cls = document.getElementById('classDisplay').value;
   const notes = document.getElementById('notes').value.trim();
   const student = findStudentBySession();
   if(!student){ alert('student not found'); return; }
 
-  // amount
-  const amount = feeAmountFor(cls, feeType);
-
   // check if already paid same fee previously (business rule: allow multiple payments but show warning)
-  const payments = getPaymentsStore();
-  const stuPayments = payments[student.id] || [];
-  const already = stuPayments.find(p => p.type === feeType && p.status === 'paid');
+  const already = paymentRecords.find(p => p.type === feeType && p.status === 'paid');
   if(already){
     // if already paid, show confirm to allow paying again
     const ok = confirm(`${feeType} was already paid on ${new Date(already.date).toLocaleString()}. Do you want to pay again?`);
     if(!ok) return;
   }
 
-  // simulate payment process (demo)
-  // create record
-  const rec = {
-    id: generateReceiptId(),
-    type: feeType,
-    amount: Number(amount),
-    notes: notes || '',
-    date: new Date().toISOString(),
-    status: 'paid', // since we simulate success
-    method: 'Demo Local (no gateway)'
-  };
-
-  // save
-  if(!payments[student.id]) payments[student.id] = [];
-  payments[student.id].push(rec);
-  setPaymentsStore(payments);
+  let rec;
+  try {
+    rec = await schoolApi.request('/api/payments', {
+      method: 'POST',
+      body: { type: feeType, notes, status: 'paid' }
+    });
+  } catch(error) {
+    document.getElementById('formMsg').textContent = error.message;
+    document.getElementById('formMsg').style.color = 'var(--red)';
+    return;
+  }
+  paymentRecords.unshift(rec);
 
   // show confirmation & update UI
   showReceipt(rec, student);
-  renderHistory(student.id);
+  renderHistory();
   document.getElementById('formMsg').textContent = 'Payment successful ✅';
   document.getElementById('formMsg').style.color = 'var(--green)';
 
@@ -426,35 +408,33 @@ function handlePayNow(){
   document.getElementById('sumStatus').style.color = 'var(--green)';
 }
 
-function handleSaveDraft(){
+async function handleSaveDraft(){
   const feeType = document.getElementById('feeType').value;
   const cls = document.getElementById('classDisplay').value;
   const notes = document.getElementById('notes').value.trim();
   const student = findStudentBySession();
   if(!student){ alert('student not found'); return; }
 
-  const payments = getPaymentsStore();
-  const rec = {
-    id: generateReceiptId(),
-    type: feeType,
-    amount: Number(feeAmountFor(cls, feeType)),
-    notes: notes || '',
-    date: new Date().toISOString(),
-    status: 'draft',
-    method: 'Saved Draft'
-  };
-  if(!payments[student.id]) payments[student.id] = [];
-  payments[student.id].push(rec);
-  setPaymentsStore(payments);
-  renderHistory(student.id);
+  let rec;
+  try {
+    rec = await schoolApi.request('/api/payments', {
+      method: 'POST',
+      body: { type: feeType, notes, status: 'draft' }
+    });
+  } catch(error) {
+    document.getElementById('formMsg').textContent = error.message;
+    document.getElementById('formMsg').style.color = 'var(--red)';
+    return;
+  }
+  paymentRecords.unshift(rec);
+  renderHistory();
   document.getElementById('formMsg').textContent = 'Draft saved. You can complete payment later.';
   document.getElementById('formMsg').style.color = '#6b7c7c';
 }
 
 /* ---------- render history & tables ---------- */
-function renderHistory(studentId){
-  const payments = getPaymentsStore();
-  const arr = payments[studentId] || [];
+function renderHistory(){
+  const arr = paymentRecords;
 
   // right summary table
   const tbody = document.querySelector('#historyTable tbody');
@@ -476,11 +456,10 @@ function renderHistory(studentId){
 
   // payment history block on profile uses same data; we also build a detailed list for left card
   // For receipt area, if latest paid exists, show it
-  const lastPaid = arr.slice().reverse().find(r=> r.status === 'paid');
+  const lastPaid = arr.find(r=> r.status === 'paid');
   if(lastPaid){
     // update receipt area preview
-    const student = findStudentBySession();
-    showReceiptPreview(lastPaid, student);
+    showReceiptPreview(lastPaid, currentStudent);
   } else {
     // hide receipt area
     document.getElementById('receiptArea').style.display = 'none';
@@ -508,24 +487,24 @@ function showReceiptPreview(rec, student){
 }
 
 /* ---------- admin / utility ---------- */
-function handleClearHistory(){
-  if(!confirm('Are you sure? This will remove all payment records for all students from localStorage.')) return;
-  localStorage.removeItem('payments_v1');
-  alert('All payment records cleared.');
-  const student = findStudentBySession();
-  if(student) renderHistory(student.id);
+async function handleClearHistory(){
+  if(!confirm('Are you sure? This will remove your payment records.')) return;
+  try {
+    await schoolApi.request('/api/payments', { method: 'DELETE' });
+    paymentRecords = [];
+    document.getElementById('receiptArea').style.display = 'none';
+    renderHistory();
+    alert('Your payment history was cleared.');
+  } catch(error) {
+    document.getElementById('formMsg').textContent = error.message;
+  }
 }
 
 function handleExportCsv(){
-  const payments = getPaymentsStore();
   const rows = [];
   rows.push(['studentId','studentName','feeType','amount','date','status','notes']);
-  Object.entries(payments).forEach(([sid, arr])=>{
-    arr.forEach(r=>{
-      // we might fetch student name from studentsData
-      const stu = findStudentById(sid);
-      rows.push([sid, stu?stu.name:'-', r.type, r.amount, r.date, r.status, r.notes || '']);
-    });
+  paymentRecords.forEach(r=>{
+    rows.push([currentStudent.id, currentStudent.name, r.type, r.amount, r.date, r.status, r.notes || '']);
   });
 
   const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
@@ -544,12 +523,6 @@ function handleDownloadReceipt(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = `${rec.id}_receipt.txt`; a.click();
   URL.revokeObjectURL(url);
-}
-
-/* ---------- helper: find student by id ---------- */
-function findStudentById(id){
-  const list = JSON.parse(localStorage.getItem('studentsData')||'[]');
-  return list.find(s => s.id === id) || null;
 }
 
 /* ---------- end of script ---------- */
