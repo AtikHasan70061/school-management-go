@@ -178,6 +178,10 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
 #contact input:focus, #contact textarea:focus { outline:none; border-color:#4CAF50; box-shadow:0 0 5px #4CAF50; }
 #contact button { padding:12px; background:#4CAF50; color:white; font-size:16px; border:none; border-radius:8px; cursor:pointer; transition:0.3s; }
 #contact button:hover { background:#388E3C; transform:scale(1.05); }
+#contact button:disabled { opacity:0.7; cursor:wait; }
+.contact-status { min-height:1.5em; margin:0; text-align:center; }
+.contact-status.error { color:#b00020; }
+.contact-status.success { color:#237a35; }
 
 .footer {
     background: var(--text-dark);
@@ -513,16 +517,20 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
 
 <section id="contact">
   <h3> COMPLAIN BOX  </h3>
-    <form action="https://api.web3forms.com/submit" method="POST"class="contact-left">
+    <form id="complaintForm" action="https://api.web3forms.com/submit" method="POST" class="contact-left">
             <div class="contact-left-title">
                 <h2></h2>
                 <hr>
             </div>
-            <input type="hidden" name="access_key" value="45344d3d-4775-41c7-8d8b-8e530cdbd12a">
-            <input type="text"name="name"placeholder="Your name"class="contact-input" required>
-            <input type="email"name="email"placeholder="your email"class="contact-input"required>
-            <textarea name="message"placeholder="your message"class="contact-input"required></textarea>
+            <input type="hidden" name="access_key" value="a372b4c3-cd9b-4f01-bd3b-5b536b09d33c">
+            <input type="hidden" name="subject" value="New Complaint - Green Valley High School">
+            <input type="hidden" name="from_name" value="Green Valley High School Complaint Box">
+            <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+            <input type="text" name="name" placeholder="Your name" class="contact-input" required>
+            <input type="email" name="email" placeholder="your email" class="contact-input" required>
+            <textarea name="message" placeholder="your message" class="contact-input" required></textarea>
             <button type="submit">Submit</button>
+            <p id="complaintStatus" class="contact-status" role="status" aria-live="polite"></p>
         </form>
 </section>
 
@@ -717,6 +725,39 @@ if (location.protocol === 'file:') {
   document.getElementById('serverWarning').hidden = false;
 }
 restoreRoute();
+</script>
+<script>
+const complaintForm = document.getElementById('complaintForm');
+const complaintStatus = document.getElementById('complaintStatus');
+const complaintSubmit = complaintForm.querySelector('button[type="submit"]');
+
+complaintForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  complaintStatus.textContent = 'Sending your complaint...';
+  complaintStatus.className = 'contact-status';
+  complaintSubmit.disabled = true;
+
+  try {
+    const response = await fetch(complaintForm.action, {
+      method: 'POST',
+      body: new FormData(complaintForm),
+      headers: { Accept: 'application/json' }
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'The complaint could not be sent. Please try again.');
+    }
+
+    complaintStatus.textContent = 'Complaint sent successfully. Thank you.';
+    complaintStatus.className = 'contact-status success';
+    complaintForm.reset();
+  } catch (error) {
+    complaintStatus.textContent = error.message || 'Could not reach the email service. Please try again.';
+    complaintStatus.className = 'contact-status error';
+  } finally {
+    complaintSubmit.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
