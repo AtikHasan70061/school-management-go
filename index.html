@@ -7,18 +7,15 @@
 <style>
 
 
-/* Basic Reset */
 body { margin:0; font-family: Arial, sans-serif; background:#f0f2f5; color:#333; scroll-behavior:smooth; }
 a { text-decoration:none; color:inherit; }
 
-/* Header */
 header { display:flex; justify-content:space-between; align-items:center; padding:15px 30px; background:#4CAF50; color:white; position:sticky; top:0; z-index:100;}
 header h1 { margin:0; font-size:24px; }
 nav ul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }
 nav ul li a { color:white; font-weight:bold; padding:5px 10px; border-radius:6px; transition:0.3s; }
 nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
 
-/* Unified page navigation */
 .page-directory { background:#f7fbf7; border-radius:16px; }
 .page-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
 .page-group { background:white; padding:22px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.08); }
@@ -44,7 +41,6 @@ nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
   #pageFrame { height:75vh; min-height:500px; }
 }
 
-/* Hero Section */
 #hero {
   position:relative;
   text-align:center;
@@ -74,7 +70,6 @@ nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
   padding:20px;
 }
 
-/* Hero Animations */
 @keyframes fadeInUp {
   0% { opacity:0; transform: translateY(30px); }
   100% { opacity:1; transform: translateY(0); }
@@ -95,7 +90,6 @@ nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
   animation: fadeInUp 1s ease 0.3s forwards;
 }
 
-/* Hero Image Adjustment */
 .hero-image { margin:20px 0; width:100%; max-width:1200px; }
 .hero-image img {
   width:100%;         
@@ -112,7 +106,6 @@ nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
 }
 .hero-image img:hover { transform:scale(1.03); }
 
-/* Hero Buttons */
 .hero-buttons { display:flex; gap:15px; flex-wrap:wrap; justify-content:center; }
 .hero-buttons a {
   padding:12px 25px;
@@ -126,12 +119,9 @@ nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
 }
 .hero-buttons a:hover { background:#0b7dda; transform:scale(1.05); }
 
-/* Sections */
 section { padding:60px 20px; max-width:1200px; margin:auto; }
 section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF50; }
 
-/* Facilities */
-/* Facilities Cards */
 .facility-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
 .facility-card { background:white; padding:25px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); transition:0.3s; text-align:center; cursor:pointer; }
 .facility-card:hover { transform:translateY(-5px); box-shadow:0 8px 25px rgba(0,0,0,0.2); }
@@ -140,7 +130,6 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
 
 
 
-/* Modal Styles */
 .modal {
   display: none;
   position: fixed;
@@ -177,28 +166,19 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
 
 
 
-/* Gallery */
 .gallery-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:15px; }
 .gallery-grid img { width:100%; border-radius:12px; transition:0.3s; cursor:pointer; opacity:0; animation: fadeInUp 1s ease forwards; }
 .gallery-grid img:hover { transform:scale(1.05); box-shadow:0 6px 20px rgba(0,0,0,0.2); }
 
-/* Testimonials */
 #testimonials { background:#e8f5e9; padding:60px 20px; border-radius:12px; text-align:center; }
 .testimonial-card { max-width:600px; margin:20px auto; font-style:italic; background:white; padding:25px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
 
-/* Contact */
 #contact form { max-width:600px; margin:auto; display:flex; flex-direction:column; gap:15px; }
 #contact input, #contact textarea { padding:12px 15px; border-radius:8px; border:1px solid #ccc; font-size:16px; }
 #contact input:focus, #contact textarea:focus { outline:none; border-color:#4CAF50; box-shadow:0 0 5px #4CAF50; }
 #contact button { padding:12px; background:#4CAF50; color:white; font-size:16px; border:none; border-radius:8px; cursor:pointer; transition:0.3s; }
 #contact button:hover { background:#388E3C; transform:scale(1.05); }
 
-/* Footer 
-footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
-
-*/
-
-/* Footer */
 .footer {
     background: var(--text-dark);
     color: rgb(0, 0, 0);
@@ -290,7 +270,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
     color: rgba(16, 0, 0, 0.7);
 }
 
-/* Animations */
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -314,7 +293,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
     }
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .hamburger {
         display: flex;
@@ -414,7 +392,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
 </section>
 
 <main id="homeContent">
-<!-- Hero Section -->
 <section id="hero">
   <div class="hero-overlay">
     <h2>Welcome to Green Vallby High School</h2>
@@ -492,7 +469,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
   </div>
 </section>
 
-<!-- Facility Modal -->
 <div id="facilityModal" class="modal">
   <div class="modal-content">
     <span class="close">&times;</span>
@@ -503,7 +479,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
 </div>
 
 
-<!-- Gallery -->
 <section id="gallery">
   <h3>School Gallery</h3>
   <div class="gallery-grid">
@@ -528,7 +503,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
   </div>
 </section>
 
-<!-- Testimonials -->
 <section id="testimonials">
   <h3>Testimonials</h3>
   <div class="testimonial-card">
@@ -537,7 +511,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
   </div>
 </section>
 
-<!-- Contact -->
 <section id="contact">
   <h3> COMPLAIN BOX  </h3>
     <form action="https://api.web3forms.com/submit" method="POST"class="contact-left">
@@ -554,7 +527,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
 </section>
 
 
-    <!-- Footer -->
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
@@ -600,13 +572,6 @@ footer { text-align:center; padding:15px; background:#4CAF50; color:white; }
 
 </main>
 
-<!--
-<footer>
-  <p>&copy; 2025 Green Valley High School</p>
-</footer>
--->
-
-<!-- JavaScript (Facility Modal) -->
 <script>
 const facilityData = {
   "classrooms": {

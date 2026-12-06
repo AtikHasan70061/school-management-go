@@ -6,7 +6,6 @@ the server rather than opening an HTML file directly:
 
 ```powershell
 $env:ADMIN_USERNAME = "admin"
-# Optional: replace the local default before starting.
 $env:ADMIN_PASSWORD = "choose-a-private-password"
 go run .
 ```

@@ -36,7 +36,7 @@ nav ul li a.active { text-decoration:underline;}
 <li><a href="about.html">About</a></li>
 <li><a href="faculty.html" class="active">Faculty</a></li>
 <li><a href="students.html">Students</a></li>
-<li><a href="exam_controller.html">Exam Controller</a></li> <!-- ✅ New Link -->
+<li><a href="exam_controller.html">Exam Controller</a></li>
 <li><a href="admission_controller.html">Admission Controller</a></li>
 
 </ul>
@@ -48,7 +48,6 @@ nav ul li a.active { text-decoration:underline;}
 <div class="faculty-list" id="facultyList"></div>
 </section>
 
-<!-- Modal Popup -->
 <div id="facultyModal">
 <div class="modal-content">
 <span class="close-btn" onclick="closeModal()">&times;</span>
@@ -85,7 +84,6 @@ const projects = ["AI Project","Robotics Lab","Math Olympiad","Science Fair","Co
 const facultyList = document.getElementById('facultyList');
 const facultyMembers = [];
 
-// Generate 100 faculty
 for(let i=1; i<=100; i++){
   const name = `${firstNames[i%10]} ${lastNames[i%10]}`
   const subject = subjects[i%10];
@@ -120,7 +118,6 @@ for(let i=1; i<=100; i++){
   facultyList.appendChild(div);
 }
 
-// Modal functions
 const modal = document.getElementById('facultyModal');
 function openModal(member){
   document.getElementById('modalImg').src = member.img;
@@ -147,8 +144,6 @@ function closeModal(){
 
 
 
-
-// After auto-generating 100 members...
 
 schoolApi.request('/api/faculty').then(function(savedFaculties) {
   savedFaculties.forEach(member => {

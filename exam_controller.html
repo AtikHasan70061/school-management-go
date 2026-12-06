@@ -6,7 +6,6 @@
 <title>Exam Controller - Green Valley High School</title>
 
 <style>
-/* -------- GLOBAL STYLE -------- */
 body {
   font-family: "Poppins", sans-serif;
   background: linear-gradient(135deg, #c8f7c5, #a5e6f0);
@@ -15,7 +14,6 @@ body {
   min-height: 100vh;
 }
 
-/* -------- HEADER -------- */
 header {
   background: linear-gradient(90deg, #4CAF50, #2E7D32);
   color: white;
@@ -35,7 +33,6 @@ header h2 {
   font-size: 18px;
 }
 
-/* -------- CONTAINER -------- */
 .container {
   max-width: 850px;
   margin: 40px auto;
@@ -45,7 +42,6 @@ header h2 {
   box-shadow: 0 10px 30px rgba(0,0,0,0.15);
 }
 
-/* -------- FORM ELEMENTS -------- */
 label {
   display: block;
   margin-top: 12px;
@@ -86,7 +82,6 @@ button:hover {
   background: linear-gradient(90deg, #1976D2, #0a5cb5);
 }
 
-/* -------- SUBJECT ROWS -------- */
 .subject-inputs {
   margin-top: 25px;
 }
@@ -115,7 +110,6 @@ button:hover {
   flex: 1;
 }
 
-/* -------- MESSAGE BOXES -------- */
 .success {
   background: #d4edda;
   color: #155724;
@@ -136,7 +130,6 @@ button:hover {
   font-weight: 600;
 }
 
-/* -------- LOGIN BOX -------- */
 #loginDiv {
   text-align: center;
 }
@@ -146,7 +139,6 @@ button:hover {
   margin-bottom: 10px;
 }
 
-/* -------- LOGOUT BUTTON -------- */
 .logout-btn {
   background: #f44336;
   margin-top: 30px;
@@ -156,7 +148,6 @@ button:hover {
   background: #d32f2f;
 }
 
-/* -------- RESPONSIVE -------- */
 @media (max-width: 600px) {
   .subject-row {
     flex-direction: column;
@@ -175,7 +166,6 @@ button:hover {
 
 <div class="container">
 
-  <!-- LOGIN SECTION -->
   <div id="loginDiv">
     <h2>Login to Access</h2>
     <label>Username:</label>
@@ -186,7 +176,6 @@ button:hover {
     <p id="loginMsg"></p>
   </div>
 
-  <!-- CONTROLLER SECTION -->
   <div id="controllerDiv" style="display:none;">
     <h2 style="text-align:center;">Input / Update Student Result</h2>
 
@@ -234,7 +223,6 @@ button:hover {
 
 <script src="api.js"></script>
 <script>
-/* ---------------- AUTH SYSTEM ---------------- */
 async function login(){
   const u = document.getElementById("username").value.trim();
   const p = document.getElementById("password").value;
@@ -274,7 +262,6 @@ async function logout(){
 }
 checkLogin();
 
-/* ---------------- YEAR DROPDOWN ---------------- */
 const yearSelect=document.getElementById("yearSelect");
 for(let y=2022;y<=2025;y++){
   const opt=document.createElement("option");
@@ -282,7 +269,6 @@ for(let y=2022;y<=2025;y++){
   yearSelect.appendChild(opt);
 }
 
-/* Disable 2nd semester if year = 2025 */
 yearSelect.addEventListener("change", function(){
   const semSel=document.getElementById("semesterSelect");
   if(this.value=="2025"){
@@ -292,7 +278,6 @@ yearSelect.addEventListener("change", function(){
   }
 });
 
-/* ---------------- SUBJECT LOGIC ---------------- */
 function getSubjects(cls){
   if(cls<=5){
     return ["Math","English","Bangla","Science","ICT"];
@@ -301,7 +286,6 @@ function getSubjects(cls){
   }
 }
 
-/* ---------------- SUBJECT INPUT GENERATION ---------------- */
 function generateSubjects(){
   const cls=parseInt(document.getElementById("classSelect").value);
   const year=parseInt(document.getElementById("yearSelect").value);
@@ -324,7 +308,6 @@ document.getElementById("classSelect").addEventListener("change",generateSubject
 document.getElementById("yearSelect").addEventListener("change",generateSubjects);
 generateSubjects();
 
-/* ---------------- SAVE RESULT FUNCTION ---------------- */
 async function saveResult(){
   const cls=parseInt(document.getElementById("classSelect").value);
   const sec=document.getElementById("sectionSelect").value;

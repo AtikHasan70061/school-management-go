@@ -6,7 +6,6 @@
 <title>Payments - Green Valley High School</title>
 <link rel="icon" href="data:;base64,iVBORw0KGgo=">
 <style>
-  /* ---------------- theme ---------------- */
   :root{
     --green:#2e7d32;
     --blue:#1565c0;
@@ -40,7 +39,6 @@
 
   .card{ background:var(--card); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow-sm); border:1px solid rgba(9,20,20,0.03); }
 
-  /* left column: payment form + info */
   .payHeader{ display:flex; align-items:center; gap:14px; justify-content:space-between; }
   .studentInfo{ display:flex; gap:12px; align-items:center; }
   .badge{ width:64px; height:64px; border-radius:12px; background:linear-gradient(135deg,#f1fbf5,#eef5ff); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; color:var(--green); border:1px solid rgba(46,125,50,0.06); }
@@ -66,7 +64,6 @@
   .btn.pay{ background: linear-gradient(90deg,var(--green),var(--blue)); color:white; }
   .btn.ghost{ background:transparent; border:1px solid rgba(0,0,0,0.06); color:#0f3b36; }
 
-  /* right column: summary / history */
   .summaryCard{ position:sticky; top:28px; overflow:hidden; }
   .summaryCard h3{ margin:0 0 8px 0; }
   .summaryList{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
@@ -83,7 +80,6 @@
   .statusPaid{ color:var(--green); font-weight:800; }
   .statusPending{ color:#c67a00; font-weight:800; }
 
-  /* subtle helper animations */
   .fadeIn{ animation: fadeIn .35s ease both; }
   @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
 
@@ -106,7 +102,6 @@
 </header>
 
 <section class="layout">
-  <!-- LEFT: Payment form -->
   <div class="card">
     <div class="payHeader">
       <div class="studentInfo">
@@ -128,7 +123,6 @@
       <div>
         <label for="feeType">Choose Fee Type</label>
         <select id="feeType">
-          <!-- options will be injected -->
         </select>
       </div>
 
@@ -168,7 +162,6 @@
       <div id="formMsg" style="margin-top:12px;font-weight:700;"></div>
     </div>
 
-    <!-- confirmation / receipt area -->
     <div id="receiptArea" style="margin-top:14px; display:none;">
       <div class="receipt">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -198,7 +191,6 @@
     </div>
   </div>
 
-  <!-- RIGHT: Summary & history -->
   <aside class="summaryCard">
     <div class="card">
       <h3>Quick Summary</h3>
@@ -230,7 +222,6 @@
         <table class="historyTable" id="historyTable">
           <thead><tr><th>Fee</th><th>Amount</th><th>Date</th></tr></thead>
           <tbody>
-            <!-- rows injected -->
           </tbody>
         </table>
 
@@ -250,16 +241,6 @@
 
 <script src="api.js"></script>
 <script>
-/* =========================
-   Payment records are stored by the Go backend for the logged-in student.
-   ========================= */
-
-/* ---------- utilities: fee catalogue ---------- */
-/*
- Fee amounts vary by class groups:
- 1-3, 4-6, 7-8, 9-10
- We'll provide amounts per fee type for each group
-*/
 const feeMatrix = {
   "Monthly Fee": { "1-3": 500, "4-6": 700, "7-8": 900, "9-10": 1200 },
   "Exam Fee": { "1-3": 300, "4-6": 400, "7-8": 500, "9-10": 600 },
@@ -277,7 +258,6 @@ let paymentRecords = [];
 
 function findStudentBySession(){ return currentStudent; }
 
-/* ---------- helpers ---------- */
 function classGroupFor(c){
   const n = Number(c);
   if(n>=1 && n<=3) return "1-3";
@@ -293,7 +273,6 @@ function feeAmountFor(classStr, feeType){
   return map[grp] || 0;
 }
 function formatAmount(a){ return `৳ ${Number(a).toLocaleString()}`; }
-/* ---------- UI wiring ---------- */
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     currentStudent = await schoolApi.request('/api/students/me');
@@ -305,7 +284,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const student = currentStudent;
 
-  // populate header & meta
   document.getElementById('avatar').textContent = student.name.split('_').pop().toUpperCase();
   document.getElementById('studentName').textContent = student.name;
   document.getElementById('studentMeta').textContent = `Class ${student.class} • Section ${student.section} • Roll ${student.roll}`;
@@ -316,7 +294,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('classDisplay').value = student.class;
   document.getElementById('today').textContent = new Date().toLocaleString();
 
-  // fee dropdown
   const feeSelect = document.getElementById('feeType');
   feeSelect.innerHTML = '';
   feeTypes.forEach(ft=>{
@@ -325,14 +302,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     feeSelect.appendChild(opt);
   });
 
-  // set default selection
   feeSelect.value = feeTypes[0];
   updatePricePreview();
 
-  // history table
   renderHistory();
 
-  // hook events
   feeSelect.addEventListener('change', updatePricePreview);
   document.getElementById('payNow').addEventListener('click', handlePayNow);
   document.getElementById('saveDraft').addEventListener('click', handleSaveDraft);
@@ -352,7 +326,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('downloadReceipt').addEventListener('click', handleDownloadReceipt);
 });
 
-/* ---------- UI update helpers ---------- */
 function updatePricePreview(){
   const feeType = document.getElementById('feeType').value;
   const cls = document.getElementById('classDisplay').value || '1';
@@ -363,12 +336,10 @@ function updatePricePreview(){
   document.getElementById('sumFee').textContent = feeType;
   document.getElementById('sumAmount').textContent = formatAmount(amount);
   document.getElementById('sumClass').textContent = `Class ${cls}`;
-  // set status placeholder
   document.getElementById('sumStatus').textContent = 'Pending';
   document.getElementById('sumStatus').style.color = 'var(--muted)';
 }
 
-/* ---------- payment actions ---------- */
 async function handlePayNow(){
   const feeType = document.getElementById('feeType').value;
   const cls = document.getElementById('classDisplay').value;
@@ -376,10 +347,8 @@ async function handlePayNow(){
   const student = findStudentBySession();
   if(!student){ alert('student not found'); return; }
 
-  // check if already paid same fee previously (business rule: allow multiple payments but show warning)
   const already = paymentRecords.find(p => p.type === feeType && p.status === 'paid');
   if(already){
-    // if already paid, show confirm to allow paying again
     const ok = confirm(`${feeType} was already paid on ${new Date(already.date).toLocaleString()}. Do you want to pay again?`);
     if(!ok) return;
   }
@@ -397,13 +366,11 @@ async function handlePayNow(){
   }
   paymentRecords.unshift(rec);
 
-  // show confirmation & update UI
   showReceipt(rec, student);
   renderHistory();
   document.getElementById('formMsg').textContent = 'Payment successful ✅';
   document.getElementById('formMsg').style.color = 'var(--green)';
 
-  // update summary
   document.getElementById('sumStatus').textContent = 'Paid';
   document.getElementById('sumStatus').style.color = 'var(--green)';
 }
@@ -432,14 +399,11 @@ async function handleSaveDraft(){
   document.getElementById('formMsg').style.color = '#6b7c7c';
 }
 
-/* ---------- render history & tables ---------- */
 function renderHistory(){
   const arr = paymentRecords;
 
-  // right summary table
   const tbody = document.querySelector('#historyTable tbody');
   tbody.innerHTML = '';
-  // show last 6 records
   const sorted = arr.slice().sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0,6);
   if(sorted.length === 0){
     tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted)">No payments yet</td></tr>';
@@ -454,21 +418,15 @@ function renderHistory(){
     });
   }
 
-  // payment history block on profile uses same data; we also build a detailed list for left card
-  // For receipt area, if latest paid exists, show it
   const lastPaid = arr.find(r=> r.status === 'paid');
   if(lastPaid){
-    // update receipt area preview
     showReceiptPreview(lastPaid, currentStudent);
   } else {
-    // hide receipt area
     document.getElementById('receiptArea').style.display = 'none';
   }
 }
 
-/* ---------- receipts ---------- */
 function showReceipt(rec, student){
-  // populate fields
   document.getElementById('recStudent').textContent = `${student.name} — Class ${student.class}${student.section}, Roll ${student.roll}`;
   document.getElementById('recDate').textContent = new Date(rec.date).toLocaleString();
   document.getElementById('recId').textContent = `Receipt ID: ${rec.id}`;
@@ -477,16 +435,13 @@ function showReceipt(rec, student){
   document.getElementById('recNotes').textContent = rec.notes || '—';
   document.getElementById('receiptArea').style.display = 'block';
 
-  // store current for download/print
   window.__lastReceipt = {rec, student};
 }
 
 function showReceiptPreview(rec, student){
-  // show as read-only preview (recent paid)
   showReceipt(rec, student);
 }
 
-/* ---------- admin / utility ---------- */
 async function handleClearHistory(){
   if(!confirm('Are you sure? This will remove your payment records.')) return;
   try {
@@ -525,11 +480,7 @@ function handleDownloadReceipt(){
   URL.revokeObjectURL(url);
 }
 
-/* ---------- end of script ---------- */
 </script>
-
-<!-- lots of inline comments and a little extra spacing to reach your "unique & long" requirement,
-     without compromising clarity. Feel free to remove comments if you want a compact version. -->
 
 </body>
 </html>

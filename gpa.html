@@ -111,13 +111,11 @@ canvas { margin-top:20px; background: rgba(0,0,0,0.3); border-radius:12px; }
 </div>
 
 <script>
-// SUBJECTS
 const subjects_1_5 = ["Math","English","Bangla","Science","ICT"];
 const subjects_6_10 = ["Math","English","Bangla","Physics","Chemistry","Biology","ICT","History","Geography","Economics"];
 
 let chartInstance = null;
 
-// LOAD SUBJECTS
 function loadSubjects(){
   const cls = document.getElementById('classSelect').value;
   const container = document.getElementById('subjects');
@@ -137,7 +135,6 @@ function loadSubjects(){
   });
 }
 
-// GRADE POINT
 function gradePoint(mark){
   if(mark>=80) return 5.0;
   if(mark>=70) return 4.0;
@@ -148,14 +145,12 @@ function gradePoint(mark){
   return 0.0;
 }
 
-// GPA COMMENT SYSTEM (FULL RANGE)
 function gpaComment(gpa){
   gpa = parseFloat(gpa);
   if(isNaN(gpa)) return "";
 
   if(gpa === 0) return "😢 You have failed. Try harder next time!";
 
-  // 5.00 → 4.00
   if(gpa >= 5.00) return "🌟 Outstanding! Absolutely Awesome!";
   if(gpa >= 4.90) return "🔥 Super Excellent Performance!";
   if(gpa >= 4.80) return "✨ Brilliant Result! Keep it up!";
@@ -168,7 +163,6 @@ function gpaComment(gpa){
   if(gpa >= 4.10) return "📘 Keep Improving!";
   if(gpa >= 4.00) return "📗 Pass – Try for Better!";
 
-  // 3.99 → 3.00
   if(gpa >= 3.90) return "🌤 Almost Good! Keep pushing!";
   if(gpa >= 3.80) return "🌱 Stable Result!";
   if(gpa >= 3.70) return "📘 Needs Some Improvement!";
@@ -180,7 +174,6 @@ function gpaComment(gpa){
   if(gpa >= 3.10) return "📙 Need more practice.";
   if(gpa >= 3.00) return "📕 Barely acceptable.";
 
-  // 2.99 → 2.00
   if(gpa >= 2.90) return "⚠ Needs strong improvement!";
   if(gpa >= 2.80) return "⚠ Try harder!";
   if(gpa >= 2.70) return "🚧 Weak performance.";
@@ -192,7 +185,6 @@ function gpaComment(gpa){
   if(gpa >= 2.10) return "⛔ Very low score.";
   if(gpa >= 2.00) return "⛔ Too weak.";
 
-  // 1.99 → 1.00
   if(gpa >= 1.90) return "⚠ Borderline pass.";
   if(gpa >= 1.80) return "⚠ Very low performance.";
   if(gpa >= 1.70) return "😟 Needs massive improvement.";
@@ -207,7 +199,6 @@ function gpaComment(gpa){
   return "❌ Very Poor – You are below pass standard.";
 }
 
-// CALCULATE GPA
 function calculateGPA(){
   const rows = document.querySelectorAll('#subjects .subject-row');
   if(rows.length === 0){ alert('Select a class first'); return; }
@@ -244,7 +235,6 @@ function calculateGPA(){
      </div>`
     + individualHTML;
 
-  // CHART
   const ctx = document.getElementById('gpaChart').getContext('2d');
   if(chartInstance){ chartInstance.destroy(); }
 
@@ -283,7 +273,6 @@ function calculateGPA(){
   });
 }
 
-// PARTICLES
 for(let i=0;i<30;i++){
   const p = document.createElement('div');
   p.className='particle';
@@ -302,7 +291,6 @@ document.body.addEventListener('mousemove', function(e){
   });
 });
 
-// BUTTON RIPPLE
 document.querySelectorAll('button').forEach(btn=>{
   btn.addEventListener('click', function(e){
     const circle = document.createElement('span');
