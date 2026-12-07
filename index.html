@@ -10,9 +10,9 @@
 body { margin:0; font-family: Arial, sans-serif; background:#f0f2f5; color:#333; scroll-behavior:smooth; }
 a { text-decoration:none; color:inherit; }
 
-header { display:flex; justify-content:space-between; align-items:center; padding:15px 30px; background:#4CAF50; color:white; position:sticky; top:0; z-index:100;}
-header h1 { margin:0; font-size:24px; }
-nav ul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }
+header { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:15px 30px; background:#4CAF50; color:white; position:sticky; top:0; z-index:100;}
+header h1 { margin:0; font-size:24px; flex-shrink:0; }
+nav ul { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px 14px; list-style:none; margin:0; padding:0; }
 nav ul li a { color:white; font-weight:bold; padding:5px 10px; border-radius:6px; transition:0.3s; }
 nav ul li a.active, nav ul li a:hover { background:white; color:#4CAF50; }
 
@@ -158,6 +158,8 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
 
 .modal-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
 .modal-images img { width: 100%; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; }
+.modal-catalog-link { display:inline-block; margin-top:18px; padding:10px 15px; border-radius:8px; background:#388E3C; color:white; font-weight:700; }
+.modal-catalog-link[hidden] { display:none; }
 .modal-images img:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
 
 .close { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: #333; transition: color 0.3s; }
@@ -375,6 +377,7 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
       <li><a href="faculty.html" data-page="faculty.html">Faculty</a></li>
       <li><a href="students.html" data-page="students.html">Students</a></li>
       <li><a href="routine.html" data-page="routine.html">Class Routine</a></li>
+      <li><a href="library.html" data-page="library.html">Library</a></li>
       <li><a href="admission.html" data-page="admission.html">Apply for Admission</a></li>
       <li><a href="#gallery">Gallery</a></li>
       <li><a href="login.html" data-page="login.html">Login</a></li>
@@ -410,6 +413,7 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
     <div class="hero-buttons">
       <a href="students.html" class="btn" data-page="students.html">View Students</a>
       <a href="routine.html" class="btn" data-page="routine.html">View Class Routine</a>
+      <a href="library.html" class="btn" data-page="library.html">Browse Library</a>
       <a href="admission.html" class="btn" data-page="admission.html">Apply for Admission</a>
       <a href="faculty.html" class="btn" data-page="faculty.html">View Faculty</a>
       <a href="about.html" class="btn" data-page="about.html">Learn More</a>
@@ -429,6 +433,7 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
         <a href="faculty.html" data-page="faculty.html">Faculty</a>
         <a href="students.html" data-page="students.html">Students</a>
         <a href="routine.html" data-page="routine.html">Class Routine</a>
+        <a href="library.html" data-page="library.html">Library Book Catalog</a>
         <a href="admission.html" data-page="admission.html">Apply for Admission</a>
         <a href="calender.html" data-page="calender.html">Academic Calendar</a>
         <a href="gallery.html" data-page="gallery.html">Photo Gallery</a>
@@ -485,6 +490,7 @@ section h3 { text-align:center; margin-bottom:40px; font-size:28px; color:#4CAF5
     <h2 id="modalTitle"></h2>
     <p id="modalDescription"></p>
     <div id="modalImages" class="modal-images"></div>
+    <a id="modalCatalogLink" class="modal-catalog-link" href="library.html" data-page="library.html" hidden>Browse library books</a>
   </div>
 </div>
 
@@ -614,6 +620,7 @@ const modal = document.getElementById('facilityModal');
 const modalTitle = document.getElementById('modalTitle');
 const modalDescription = document.getElementById('modalDescription');
 const modalImages = document.getElementById('modalImages');
+const modalCatalogLink = document.getElementById('modalCatalogLink');
 const closeBtn = document.querySelector('.close');
 
 document.querySelectorAll('.facility-card').forEach(card => {
@@ -621,6 +628,7 @@ document.querySelectorAll('.facility-card').forEach(card => {
     const facility = card.getAttribute('data-facility');
     modalTitle.textContent = facilityData[facility].title;
     modalDescription.textContent = facilityData[facility].description;
+    modalCatalogLink.hidden = facility !== 'library';
     
     modalImages.innerHTML = '';
     facilityData[facility].images.forEach(img => {
@@ -648,6 +656,7 @@ const schoolPages = {
   'exam_controller.html': 'Exam Controller',
   'faculty.html': 'Faculty',
   'gallery.html': 'Photo Gallery',
+  'library.html': 'Library Book Catalog',
   'gpa.html': 'GPA Calculator',
   'login.html': 'Login Options',
   'payment.html': 'Payments',
