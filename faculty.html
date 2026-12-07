@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Faculty - Green Valley High School</title>
+<title>Faculty - AHJ High school</title>
 <style>
 body { font-family: Arial, sans-serif; background:#f0f2f5; margin:0; padding:0;}
 header { text-align:center; padding:15px; background:#4CAF50; color:white;}
@@ -29,7 +29,7 @@ nav ul li a.active { text-decoration:underline;}
 </head>
 <body>
 <header>
-<h1>Green Valley High School</h1>
+<h1>AHJ High school</h1>
 <nav>
 <ul>
 <li><a href="index.html">Home</a></li>
@@ -66,7 +66,7 @@ nav ul li a.active { text-decoration:underline;}
 </div>
 </div>
 
-<footer style="text-align:center; padding:10px;">&copy; 2025 Green Valley High School</footer>
+<footer style="text-align:center; padding:10px;">&copy; 2025 AHJ High school</footer>
 
 <script src="api.js"></script>
 <script>
@@ -150,7 +150,7 @@ schoolApi.request('/api/faculty').then(function(savedFaculties) {
     const div = document.createElement('div');
     div.className = 'faculty-item';
     const image = document.createElement('img');
-    image.src = member.img || 'school-building.png';
+    image.src = member.img || 'school.png';
     image.alt = member.name;
     const info = document.createElement('div');
     info.className = 'faculty-info';

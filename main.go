@@ -137,7 +137,7 @@ func main() {
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
-	log.Printf("Green Valley Go backend listening on http://%s", addr)
+	log.Printf("AHJ High school Go backend listening on http://%s", addr)
 	httpServer := &http.Server{
 		Addr:              addr,
 		Handler:           server.routes(),
