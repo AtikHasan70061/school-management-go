@@ -13,6 +13,7 @@ import (
 	"io"
 	"log"
 	mathrand "math/rand"
+	"net/mail"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -90,6 +91,25 @@ type Payment struct {
 	Method    string `json:"method"`
 }
 
+type AdmissionApplication struct {
+	ID             string `json:"id"`
+	StudentName    string `json:"studentName"`
+	DateOfBirth    string `json:"dob"`
+	Gender         string `json:"gender"`
+	PreferredClass int    `json:"preferredClass"`
+	PreviousSchool string `json:"previousSchool,omitempty"`
+	ParentName     string `json:"parentName"`
+	ParentContact  string `json:"parentContact"`
+	Email          string `json:"email,omitempty"`
+	Address        string `json:"address"`
+	Status         string `json:"status"`
+	SubmittedAt    string `json:"submittedAt"`
+	StudentID      string `json:"studentId,omitempty"`
+	AssignedClass  int    `json:"assignedClass,omitempty"`
+	Section        string `json:"section,omitempty"`
+	Roll           int    `json:"roll,omitempty"`
+}
+
 type session struct {
 	Role    string
 	Class   int
@@ -161,6 +181,24 @@ CREATE TABLE IF NOT EXISTS students (
 CREATE TABLE IF NOT EXISTS faculty (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   data_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS admission_applications (
+  id TEXT PRIMARY KEY,
+  student_name TEXT NOT NULL,
+  date_of_birth TEXT NOT NULL,
+  gender TEXT NOT NULL,
+  preferred_class INTEGER NOT NULL,
+  previous_school TEXT NOT NULL DEFAULT '',
+  parent_name TEXT NOT NULL,
+  parent_contact TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '',
+  address TEXT NOT NULL,
+  status TEXT NOT NULL,
+  submitted_at TEXT NOT NULL,
+  student_id TEXT NOT NULL DEFAULT '',
+  assigned_class INTEGER NOT NULL DEFAULT 0,
+  section TEXT NOT NULL DEFAULT '',
+  roll INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS payments (
   id TEXT PRIMARY KEY,
@@ -253,6 +291,9 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /api/login", a.login)
 	mux.HandleFunc("POST /api/logout", a.logout)
 	mux.HandleFunc("GET /api/me", a.me)
+	mux.HandleFunc("POST /api/admissions", a.submitAdmission)
+	mux.HandleFunc("GET /api/admissions", a.listAdmissions)
+	mux.HandleFunc("PUT /api/admissions/{id}", a.updateAdmission)
 	mux.HandleFunc("GET /api/students", a.listStudents)
 	mux.HandleFunc("POST /api/students", a.createStudent)
 	mux.HandleFunc("GET /api/students/me", a.studentProfile)
@@ -271,6 +312,222 @@ func (a *app) routes() http.Handler {
 	})
 	mux.Handle("/", staticFiles(http.FileServer(http.Dir("."))))
 	return mux
+}
+
+func (a *app) submitAdmission(w http.ResponseWriter, r *http.Request) {
+	var application AdmissionApplication
+	if !decodeJSON(w, r, &application) {
+		return
+	}
+	application.StudentName = strings.TrimSpace(application.StudentName)
+	application.DateOfBirth = strings.TrimSpace(application.DateOfBirth)
+	application.Gender = strings.TrimSpace(application.Gender)
+	application.PreviousSchool = strings.TrimSpace(application.PreviousSchool)
+	application.ParentName = strings.TrimSpace(application.ParentName)
+	application.ParentContact = strings.TrimSpace(application.ParentContact)
+	application.Email = strings.TrimSpace(application.Email)
+	application.Address = strings.TrimSpace(application.Address)
+	if application.StudentName == "" || application.DateOfBirth == "" ||
+		(application.Gender != "Male" && application.Gender != "Female" && application.Gender != "Other") ||
+		application.PreferredClass < 1 || application.PreferredClass > 10 ||
+		application.ParentName == "" || application.ParentContact == "" || application.Address == "" ||
+		len(application.StudentName) > 120 || len(application.ParentName) > 120 ||
+		len(application.ParentContact) > 32 || len(application.PreviousSchool) > 160 || len(application.Address) > 500 {
+		writeError(w, http.StatusBadRequest, "Student name, date of birth, gender, valid class, guardian details and address are required.")
+		return
+	}
+	dateOfBirth, err := time.Parse("2006-01-02", application.DateOfBirth)
+	if err != nil || dateOfBirth.After(time.Now()) {
+		writeError(w, http.StatusBadRequest, "Date of birth must be a valid date.")
+		return
+	}
+	if application.Email != "" {
+		address, err := mail.ParseAddress(application.Email)
+		if err != nil || address.Address != application.Email || len(application.Email) > 254 {
+			writeError(w, http.StatusBadRequest, "Enter a valid email address.")
+			return
+		}
+	}
+	id, err := randomToken(9)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	application.ID = "ADM-" + strings.ToUpper(id)
+	application.Status = "pending"
+	application.SubmittedAt = time.Now().UTC().Format(time.RFC3339)
+	_, err = a.db.Exec(`INSERT INTO admission_applications
+(id, student_name, date_of_birth, gender, preferred_class, previous_school, parent_name, parent_contact, email, address, status, submitted_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		application.ID, application.StudentName, application.DateOfBirth, application.Gender,
+		application.PreferredClass, application.PreviousSchool, application.ParentName,
+		application.ParentContact, application.Email, application.Address, application.Status, application.SubmittedAt)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, application)
+}
+
+func (a *app) listAdmissions(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.requireAdmin(w, r); !ok {
+		return
+	}
+	rows, err := a.db.Query(`SELECT id, student_name, date_of_birth, gender, preferred_class, previous_school,
+parent_name, parent_contact, email, address, status, submitted_at, student_id, assigned_class, section, roll
+FROM admission_applications ORDER BY submitted_at DESC`)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	defer rows.Close()
+	applications := make([]AdmissionApplication, 0)
+	for rows.Next() {
+		var application AdmissionApplication
+		if err := rows.Scan(&application.ID, &application.StudentName, &application.DateOfBirth,
+			&application.Gender, &application.PreferredClass, &application.PreviousSchool,
+			&application.ParentName, &application.ParentContact, &application.Email, &application.Address,
+			&application.Status, &application.SubmittedAt, &application.StudentID,
+			&application.AssignedClass, &application.Section, &application.Roll); err != nil {
+			serverError(w, err)
+			return
+		}
+		applications = append(applications, application)
+	}
+	if err := rows.Err(); err != nil {
+		serverError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, applications)
+}
+
+func (a *app) updateAdmission(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.requireAdmin(w, r); !ok {
+		return
+	}
+	var input struct {
+		Status string `json:"status"`
+	}
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	if input.Status != "approved" && input.Status != "rejected" {
+		writeError(w, http.StatusBadRequest, "Status must be approved or rejected.")
+		return
+	}
+	tx, err := a.db.Begin()
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	defer tx.Rollback()
+
+	var application AdmissionApplication
+	err = tx.QueryRow(`SELECT id, student_name, date_of_birth, gender, preferred_class, previous_school,
+parent_name, parent_contact, email, address, status, submitted_at
+FROM admission_applications WHERE id = ?`, r.PathValue("id")).Scan(
+		&application.ID, &application.StudentName, &application.DateOfBirth, &application.Gender,
+		&application.PreferredClass, &application.PreviousSchool, &application.ParentName,
+		&application.ParentContact, &application.Email, &application.Address, &application.Status, &application.SubmittedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, "Admission application not found.")
+		return
+	}
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	if application.Status != "pending" {
+		writeError(w, http.StatusConflict, "This application has already been reviewed.")
+		return
+	}
+	if input.Status == "rejected" {
+		if _, err := tx.Exec("UPDATE admission_applications SET status = 'rejected' WHERE id = ?", application.ID); err != nil {
+			serverError(w, err)
+			return
+		}
+		application.Status = "rejected"
+	} else {
+		section, roll, err := findAvailableSeat(tx, application.PreferredClass)
+		if errors.Is(err, sql.ErrNoRows) {
+			writeError(w, http.StatusConflict, "No seats are available in the selected class.")
+			return
+		}
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		passwordHash, err := bcrypt.GenerateFromPassword([]byte(defaultStudentPW), bcrypt.DefaultCost)
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		student := Student{
+			ID: applicationStudentID(application.PreferredClass, section, roll), Name: application.StudentName,
+			Class: application.PreferredClass, Section: section, Roll: roll,
+			Marks: map[string]map[string]map[string]int{
+				strconv.Itoa(time.Now().Year()): {"1": emptyMarks(application.PreferredClass)},
+			},
+			Image: "school.png", BloodGroup: "", Contact: application.ParentContact,
+			Address: application.Address, ParentName: application.ParentName,
+			ParentContact: application.ParentContact, Email: application.Email,
+			DateOfBirth: application.DateOfBirth,
+		}
+		data, err := json.Marshal(student)
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		if _, err := tx.Exec(`INSERT INTO students (class, section, roll, id, password_hash, data_json)
+VALUES (?, ?, ?, ?, ?, ?)`, student.Class, student.Section, student.Roll, student.ID, string(passwordHash), string(data)); err != nil {
+			serverError(w, err)
+			return
+		}
+		if _, err := tx.Exec(`UPDATE admission_applications SET status = 'approved', student_id = ?,
+assigned_class = ?, section = ?, roll = ? WHERE id = ?`,
+			student.ID, student.Class, student.Section, student.Roll, application.ID); err != nil {
+			serverError(w, err)
+			return
+		}
+		application.Status = "approved"
+		application.StudentID = student.ID
+		application.AssignedClass = student.Class
+		application.Section = student.Section
+		application.Roll = student.Roll
+	}
+	if err := tx.Commit(); err != nil {
+		serverError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, application)
+}
+
+func findAvailableSeat(tx *sql.Tx, class int) (string, int, error) {
+	for _, section := range []string{"A", "B", "C"} {
+		for roll := 1; roll <= 50; roll++ {
+			var exists int
+			err := tx.QueryRow("SELECT 1 FROM students WHERE class = ? AND section = ? AND roll = ?", class, section, roll).Scan(&exists)
+			if errors.Is(err, sql.ErrNoRows) {
+				return section, roll, nil
+			}
+			if err != nil {
+				return "", 0, err
+			}
+		}
+	}
+	return "", 0, sql.ErrNoRows
+}
+
+func applicationStudentID(class int, section string, roll int) string {
+	return fmt.Sprintf("C%d%s%03d", class, section, roll)
+}
+
+func emptyMarks(class int) map[string]int {
+	marks := make(map[string]int)
+	for _, subject := range subjectsForClass(class) {
+		marks[subject] = 0
+	}
+	return marks
 }
 
 func staticFiles(files http.Handler) http.Handler {

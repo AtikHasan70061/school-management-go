@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#126b4f">
+<title>Apply for Admission | AHJ High School</title>
+<style>
+:root {
+  color-scheme: light;
+  --green: #126b4f;
+  --green-dark: #0c4938;
+  --mint: #eaf6ef;
+  --ink: #18352d;
+  --muted: #64756f;
+  --line: #dce8e1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #f4f8f5;
+  font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+}
+a { color: inherit; }
+.topbar {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px max(24px, calc((100% - 1120px) / 2));
+  color: white;
+  background: var(--green-dark);
+}
+.brand { font-size: 19px; font-weight: 750; letter-spacing: .01em; }
+.topbar a { text-decoration: none; font-weight: 650; }
+.topbar .home-link { opacity: .88; }
+.hero {
+  padding: 58px 24px 92px;
+  color: white;
+  background: radial-gradient(ellipse at 82% 18%, #63b784 0, transparent 34%), linear-gradient(120deg, #0c4938, #167654);
+}
+.hero-inner { width: min(1120px, 100%); margin: auto; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 999px;
+  background: rgba(255,255,255,.1);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.hero h1 { max-width: 700px; margin: 0; font-size: clamp(36px, 6vw, 58px); line-height: 1.08; letter-spacing: -.035em; }
+.hero p { max-width: 650px; margin: 18px 0 0; color: #e2f1e8; font-size: 18px; }
+.layout {
+  width: min(1120px, calc(100% - 40px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  align-items: start;
+  gap: 26px;
+  margin: -48px auto 64px;
+}
+.form-card, .info-card {
+  border: 1px solid #e6eee8;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 16px 48px rgba(27, 65, 47, .09);
+}
+.form-card { padding: clamp(22px, 4vw, 38px); }
+.form-heading { margin: 0 0 5px; font-size: 25px; }
+.form-intro { margin: 0 0 25px; color: var(--muted); }
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 28px 0 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 750;
+}
+.section-title:first-of-type { margin-top: 0; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 18px; }
+.field { min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+.required { color: #c23e4c; }
+input, select, textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 12px;
+  border: 1px solid #cddbd2;
+  border-radius: 9px;
+  outline: none;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+textarea { min-height: 96px; resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: #319568; box-shadow: 0 0 0 3px rgba(49,149,104,.14); }
+.consent { display: flex; align-items: flex-start; gap: 10px; margin: 21px 0 17px; color: #4d6258; font-size: 13px; }
+.consent input { width: 17px; min-height: 17px; margin: 2px 0 0; accent-color: var(--green); }
+.submit {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  background: var(--green);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.submit:hover { background: #0e5c43; transform: translateY(-1px); }
+.submit:disabled { cursor: wait; opacity: .7; transform: none; }
+.status { display: none; margin-top: 16px; padding: 13px 15px; border-radius: 10px; overflow-wrap: anywhere; }
+.status.visible { display: block; }
+.status.error { color: #8d2935; background: #fff0f1; }
+.status.success { color: #15583b; background: #e9f7ed; }
+.status strong { display: block; margin-bottom: 4px; }
+.info-card { position: sticky; top: 20px; padding: 24px; }
+.info-card h2 { margin: 0 0 16px; font-size: 19px; }
+.steps { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.step-number { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--green); background: var(--mint); font-weight: 800; }
+.steps strong { display: block; margin-bottom: 2px; font-size: 14px; }
+.steps span:last-child { color: var(--muted); font-size: 13px; }
+.note { margin: 22px 0 0; padding: 14px; border-radius: 10px; color: #486257; background: #f1f7f2; font-size: 13px; }
+footer { padding: 23px; color: #d7e9dd; background: var(--green-dark); text-align: center; font-size: 13px; }
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; }
+  .info-card { position: static; grid-row: 1; }
+  .steps { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+}
+@media (max-width: 560px) {
+  .topbar { min-height: 64px; padding: 12px 18px; }
+  .brand { font-size: 16px; }
+  .hero { padding: 42px 20px 76px; }
+  .hero p { font-size: 16px; }
+  .layout { width: calc(100% - 24px); margin-top: -36px; }
+  .form-card { padding: 21px 17px; }
+  .fields, .steps { grid-template-columns: 1fr; }
+  .field.full { grid-column: auto; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">AHJ High School</a>
+  <a class="home-link" href="/">Back to school website</a>
+</header>
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Admissions are open</span>
+    <h1>Start your journey with us.</h1>
+    <p>Complete the application below. Our admissions team will review your details and contact your family about the next steps.</p>
+  </div>
+</section>
+<main class="layout">
+  <form class="form-card" id="admissionForm">
+    <h2 class="form-heading">Student admission application</h2>
+    <p class="form-intro">Fields marked <span class="required">*</span> are required.</p>
+
+    <h3 class="section-title">Student information</h3>
+    <div class="fields">
+      <div class="field full">
+        <label for="studentName">Student's full name <span class="required">*</span></label>
+        <input id="studentName" name="studentName" autocomplete="name" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="dob">Date of birth <span class="required">*</span></label>
+        <input id="dob" name="dob" type="date" required>
+      </div>
+      <div class="field">
+        <label for="gender">Gender <span class="required">*</span></label>
+        <select id="gender" name="gender" required>
+          <option value="">Select gender</option>
+          <option>Male</option><option>Female</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="preferredClass">Class applying for <span class="required">*</span></label>
+        <select id="preferredClass" name="preferredClass" required>
+          <option value="">Choose a class</option>
+          <option value="1">Class 1</option><option value="2">Class 2</option>
+          <option value="3">Class 3</option><option value="4">Class 4</option>
+          <option value="5">Class 5</option><option value="6">Class 6</option>
+          <option value="7">Class 7</option><option value="8">Class 8</option>
+          <option value="9">Class 9</option><option value="10">Class 10</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="previousSchool">Previous school</label>
+        <input id="previousSchool" name="previousSchool" maxlength="160">
+      </div>
+    </div>
+
+    <h3 class="section-title">Parent / guardian</h3>
+    <div class="fields">
+      <div class="field">
+        <label for="parentName">Parent or guardian's name <span class="required">*</span></label>
+        <input id="parentName" name="parentName" autocomplete="name" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="parentContact">Phone number <span class="required">*</span></label>
+        <input id="parentContact" name="parentContact" type="tel" autocomplete="tel" maxlength="32" required>
+      </div>
+      <div class="field full">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254">
+      </div>
+      <div class="field full">
+        <label for="address">Present address <span class="required">*</span></label>
+        <textarea id="address" name="address" autocomplete="street-address" maxlength="500" required></textarea>
+      </div>
+    </div>
+
+    <label class="consent">
+      <input id="consent" type="checkbox" required>
+      <span>I confirm that the information provided is accurate and agree to be contacted by the school about this application.</span>
+    </label>
+    <button class="submit" id="submitButton" type="submit">Submit application</button>
+    <div class="status" id="formStatus" role="status" aria-live="polite"></div>
+  </form>
+
+  <aside class="info-card">
+    <h2>What happens next?</h2>
+    <ol class="steps">
+      <li><span class="step-number">1</span><span><strong>Send your application</strong><span>Share the student's and guardian's details using the form.</span></span></li>
+      <li><span class="step-number">2</span><span><strong>School review</strong><span>Our admissions team checks the application and seat availability.</span></span></li>
+      <li><span class="step-number">3</span><span><strong>We contact your family</strong><span>Keep your application number so the school can identify your submission.</span></span></li>
+    </ol>
+    <p class="note">Submitting this form is an application, not a confirmed admission. Please provide a phone number where your family can be reached.</p>
+  </aside>
+</main>
+<footer>&copy; 2026 AHJ High School · Admissions</footer>
+<script src="api.js"></script>
+<script>
+const admissionForm = document.getElementById('admissionForm');
+const formStatus = document.getElementById('formStatus');
+const submitButton = document.getElementById('submitButton');
+const dobInput = document.getElementById('dob');
+dobInput.max = new Date().toISOString().slice(0, 10);
+
+admissionForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  formStatus.className = 'status';
+  formStatus.textContent = '';
+  submitButton.disabled = true;
+  submitButton.textContent = 'Submitting application...';
+  const form = new FormData(admissionForm);
+  const application = {
+    studentName: form.get('studentName'),
+    dob: form.get('dob'),
+    gender: form.get('gender'),
+    preferredClass: Number(form.get('preferredClass')),
+    previousSchool: form.get('previousSchool'),
+    parentName: form.get('parentName'),
+    parentContact: form.get('parentContact'),
+    email: form.get('email'),
+    address: form.get('address')
+  };
+  try {
+    const result = await schoolApi.request('/api/admissions', { method: 'POST', body: application });
+    formStatus.className = 'status visible success';
+    const title = document.createElement('strong');
+    title.textContent = 'Application submitted successfully';
+    const details = document.createElement('span');
+    details.textContent = 'Your application number is ' + result.id + '. Please save it. The admissions team will contact your family after review.';
+    formStatus.append(title, details);
+    admissionForm.reset();
+  } catch (error) {
+    formStatus.className = 'status visible error';
+    formStatus.textContent = error.message || 'The application could not be submitted. Please try again.';
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Submit application';
+  }
+});
+</script>
+</body>
+</html>

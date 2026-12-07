@@ -124,6 +124,39 @@ footer {
   margin-top:30px;
   color:#555;
 }
+.application-section {
+  margin-bottom:32px;
+  padding:22px;
+  border:1px solid #e1ece3;
+  border-radius:14px;
+  background:#f9fcf9;
+}
+.application-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.application-heading h3 { margin:0; color:#245b32; }
+.application-count { padding:5px 10px; border-radius:999px; background:#e2f2e5; color:#245b32; font-size:13px; font-weight:700; }
+.application-filters { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.application-filters button { width:auto; margin:0; padding:8px 13px; border:1px solid #cfe0d1; background:white; color:#345541; font-size:14px; }
+.application-filters button.active { border-color:#2e7d32; background:#2e7d32; color:white; }
+.application-list { display:grid; gap:13px; }
+.application-card { padding:17px; border:1px solid #e1e9e2; border-radius:12px; background:white; }
+.application-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.application-card h4 { margin:0; color:#263d2b; font-size:17px; }
+.application-meta { color:#718075; font-size:12px; }
+.application-status { display:inline-block; padding:4px 9px; border-radius:999px; background:#fff3d4; color:#795b00; font-size:12px; font-weight:700; text-transform:capitalize; }
+.application-status.approved { background:#e2f3e5; color:#246238; }
+.application-status.rejected { background:#fde8e8; color:#9c3232; }
+.application-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 16px; margin:13px 0; color:#435348; font-size:14px; overflow-wrap:anywhere; }
+.application-actions { display:flex; gap:9px; }
+.application-actions button { width:auto; margin:0; padding:9px 13px; font-size:14px; }
+.application-actions .approve { background:#278344; }
+.application-actions .reject { background:#a83c3c; }
+.application-empty { margin:0; padding:18px; color:#65756a; text-align:center; }
+.application-error { color:#a83232; }
+@media (max-width:560px) {
+  .application-section { padding:15px; }
+  .application-details { grid-template-columns:1fr; }
+  .application-heading { align-items:flex-start; flex-direction:column; }
+}
 </style>
 </head>
 <body>
@@ -144,6 +177,25 @@ footer {
 </div>
 
 <div id="mainPage" class="container" style="display:none;">
+  <section class="application-section" aria-labelledby="applicationsTitle">
+    <div class="application-heading">
+      <div>
+        <h3 id="applicationsTitle">New admission applications</h3>
+        <p style="margin:5px 0 0;color:#65756a;">Review applications and admit eligible students into an available seat.</p>
+      </div>
+      <span class="application-count" id="pendingCount">0 pending</span>
+    </div>
+    <div class="application-filters" role="group" aria-label="Filter applications">
+      <button type="button" class="active" data-filter="pending">Pending</button>
+      <button type="button" data-filter="all">All applications</button>
+      <button type="button" data-filter="approved">Approved</button>
+      <button type="button" data-filter="rejected">Rejected</button>
+    </div>
+    <div class="application-list" id="applicationList" aria-live="polite">
+      <p class="application-empty">Loading applications...</p>
+    </div>
+  </section>
+
   <h2>Add / Update Student</h2>
 
   <label>Year:</label>
@@ -220,6 +272,7 @@ footer {
 function showPanel(isAdmin) {
   document.getElementById("loginPage").style.display = isAdmin ? "none" : "block";
   document.getElementById("mainPage").style.display = isAdmin ? "block" : "none";
+  if (isAdmin) loadAdmissions();
 }
 
 schoolApi.request("/api/me").then(function(user) {
@@ -263,6 +316,86 @@ for(let y=2022;y<=2025;y++){
   yearInput.appendChild(opt);
 }
 yearInput.value = "2025";
+
+let admissionApplications = [];
+let admissionFilter = "pending";
+
+async function loadAdmissions() {
+  const list = document.getElementById("applicationList");
+  list.innerHTML = '<p class="application-empty">Loading applications...</p>';
+  try {
+    admissionApplications = await schoolApi.request("/api/admissions");
+    renderAdmissions();
+  } catch(error) {
+    list.innerHTML = '<p class="application-empty application-error">' + schoolApi.escapeHTML(error.message) + '</p>';
+  }
+}
+
+function renderAdmissions() {
+  const pending = admissionApplications.filter(application => application.status === "pending").length;
+  document.getElementById("pendingCount").textContent = pending + " pending";
+  const filtered = admissionFilter === "all"
+    ? admissionApplications
+    : admissionApplications.filter(application => application.status === admissionFilter);
+  const list = document.getElementById("applicationList");
+  if (!filtered.length) {
+    list.innerHTML = '<p class="application-empty">No ' + (admissionFilter === "all" ? "" : admissionFilter + " ") + 'applications yet.</p>';
+    return;
+  }
+  list.innerHTML = filtered.map(function(application) {
+    const escape = schoolApi.escapeHTML;
+    const date = new Date(application.submittedAt).toLocaleString();
+    const assignment = application.status === "approved"
+      ? '<div><strong>Student account:</strong> ' + escape(application.studentId) + ' · Class ' + escape(application.assignedClass) + escape(application.section) + ' · Roll ' + escape(application.roll) + '</div>'
+      : '';
+    const actions = application.status === "pending"
+      ? '<div class="application-actions"><button type="button" class="approve" data-action="approved" data-id="' + escape(application.id) + '">Approve &amp; admit</button><button type="button" class="reject" data-action="rejected" data-id="' + escape(application.id) + '">Reject</button></div>'
+      : '';
+    return '<article class="application-card">' +
+      '<div class="application-card-top"><div><h4>' + escape(application.studentName) + '</h4><span class="application-meta">' + escape(application.id) + ' · ' + escape(date) + '</span></div>' +
+      '<span class="application-status ' + escape(application.status) + '">' + escape(application.status) + '</span></div>' +
+      '<div class="application-details">' +
+      '<div><strong>Applying for:</strong> Class ' + escape(application.preferredClass) + '</div>' +
+      '<div><strong>Date of birth:</strong> ' + escape(application.dob) + '</div>' +
+      '<div><strong>Gender:</strong> ' + escape(application.gender) + '</div>' +
+      '<div><strong>Previous school:</strong> ' + escape(application.previousSchool || "Not provided") + '</div>' +
+      '<div><strong>Parent / guardian:</strong> ' + escape(application.parentName) + '</div>' +
+      '<div><strong>Phone:</strong> ' + escape(application.parentContact) + '</div>' +
+      '<div><strong>Email:</strong> ' + escape(application.email || "Not provided") + '</div>' +
+      '<div><strong>Address:</strong> ' + escape(application.address) + '</div>' + assignment +
+      '</div>' + actions + '</article>';
+  }).join("");
+}
+
+document.querySelectorAll(".application-filters button").forEach(function(button) {
+  button.addEventListener("click", function() {
+    admissionFilter = button.dataset.filter;
+    document.querySelectorAll(".application-filters button").forEach(item => item.classList.toggle("active", item === button));
+    renderAdmissions();
+  });
+});
+
+document.getElementById("applicationList").addEventListener("click", async function(event) {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const result = await schoolApi.request("/api/admissions/" + encodeURIComponent(button.dataset.id), {
+      method: "PUT",
+      body: { status: button.dataset.action }
+    });
+    const message = result.status === "approved"
+      ? "Application approved. Student ID: " + result.studentId + ", class " + result.assignedClass + result.section + ", roll " + result.roll + ". Temporary password: 12345."
+      : "Application rejected.";
+    document.getElementById("message").textContent = message;
+    document.getElementById("message").className = "success";
+    await loadAdmissions();
+  } catch(error) {
+    document.getElementById("message").textContent = error.message;
+    document.getElementById("message").className = "error";
+    button.disabled = false;
+  }
+});
 
 function getSubjects(cls){
   if(cls<=5){

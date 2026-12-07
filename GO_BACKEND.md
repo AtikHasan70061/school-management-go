@@ -18,6 +18,16 @@ because login and student search require the Go API on the same origin.
 If port 8080 is already in use, set `ADDR` to another port before running and
 open the URL printed by the server.
 
+Prospective students can submit an application from the **Apply for Admission**
+link on the homepage. Admission applications are stored in SQLite and reviewed
+from the Admission Controller page. Approving an application creates a student
+account in the requested class, assigns the first available roll in sections
+A-C (up to 50 students per section), and sets the temporary student password to
+`12345`. If every seat in that class is occupied, the application stays pending
+until an administrator can make a seat available. Applicants should save the
+application number shown after submission and wait for the school to contact
+them; submission alone does not confirm admission.
+
 The Admin, Admission Controller, and Exam Controller pages all use the same
 server credentials. The username defaults to `admin`; if `ADMIN_PASSWORD` is
 unset, the local development password is `12345`. Set `ADMIN_PASSWORD` before

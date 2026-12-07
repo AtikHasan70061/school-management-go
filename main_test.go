@@ -183,6 +183,115 @@ func TestAdminCanCreateStudentsAndSaveMarks(t *testing.T) {
 	})
 }
 
+func TestAdmissionApplicationReviewCreatesStudent(t *testing.T) {
+	server := testApp(t)
+	handler := server.routes()
+	application := map[string]any{
+		"studentName": "Applicant Student", "dob": "2015-04-12", "gender": "Female",
+		"preferredClass": 4, "previousSchool": "River School", "parentName": "Guardian Name",
+		"parentContact": "01700000000", "email": "guardian@example.test", "address": "Dhaka",
+	}
+
+	response := requestJSON(t, handler, http.MethodPost, "/api/admissions", application, nil)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("admission submit status = %d, want %d: %s", response.Code, http.StatusCreated, response.Body.String())
+	}
+	var submitted AdmissionApplication
+	if err := json.Unmarshal(response.Body.Bytes(), &submitted); err != nil {
+		t.Fatal(err)
+	}
+	if submitted.ID == "" || submitted.Status != "pending" {
+		t.Fatalf("unexpected submitted application: %+v", submitted)
+	}
+	if response = requestJSON(t, handler, http.MethodGet, "/api/admissions", nil, nil); response.Code != http.StatusUnauthorized {
+		t.Fatalf("anonymous application list status = %d, want %d", response.Code, http.StatusUnauthorized)
+	}
+
+	adminCookie := loginCookie(t, handler, map[string]string{
+		"role": "admin", "username": "admin", "password": "test-admin-password",
+	})
+	response = requestJSON(t, handler, http.MethodGet, "/api/admissions", nil, adminCookie)
+	var applications []AdmissionApplication
+	if err := json.Unmarshal(response.Body.Bytes(), &applications); err != nil {
+		t.Fatal(err)
+	}
+	if response.Code != http.StatusOK || len(applications) != 1 || applications[0].ID != submitted.ID {
+		t.Fatalf("unexpected admin application list: status=%d applications=%+v", response.Code, applications)
+	}
+
+	if _, err := server.db.Exec("DELETE FROM students WHERE class = 4 AND section = 'A' AND roll = 1"); err != nil {
+		t.Fatal(err)
+	}
+	response = requestJSON(t, handler, http.MethodPut, "/api/admissions/"+submitted.ID,
+		map[string]string{"status": "approved"}, adminCookie)
+	var approved AdmissionApplication
+	if err := json.Unmarshal(response.Body.Bytes(), &approved); err != nil {
+		t.Fatal(err)
+	}
+	if response.Code != http.StatusOK || approved.Status != "approved" || approved.StudentID != "C4A001" ||
+		approved.AssignedClass != 4 || approved.Section != "A" || approved.Roll != 1 {
+		t.Fatalf("unexpected admission approval: status=%d application=%+v", response.Code, approved)
+	}
+	studentCookie := loginCookie(t, handler, map[string]any{
+		"role": "student", "class": 4, "section": "A", "roll": 1, "password": defaultStudentPW,
+	})
+	response = requestJSON(t, handler, http.MethodGet, "/api/students/me", nil, studentCookie)
+	var student Student
+	if err := json.Unmarshal(response.Body.Bytes(), &student); err != nil {
+		t.Fatal(err)
+	}
+	if response.Code != http.StatusOK || student.Name != "Applicant Student" || student.DateOfBirth != "2015-04-12" ||
+		student.ParentName != "Guardian Name" || student.ParentContact != "01700000000" {
+		t.Fatalf("approved application details were not saved to student: status=%d student=%+v", response.Code, student)
+	}
+
+	response = requestJSON(t, handler, http.MethodPut, "/api/admissions/"+submitted.ID,
+		map[string]string{"status": "approved"}, adminCookie)
+	if response.Code != http.StatusConflict {
+		t.Fatalf("repeat approval status = %d, want %d", response.Code, http.StatusConflict)
+	}
+}
+
+func TestAdmissionRequiresFieldsAndCannotApproveFullClass(t *testing.T) {
+	server := testApp(t)
+	handler := server.routes()
+	response := requestJSON(t, handler, http.MethodPost, "/api/admissions", map[string]any{
+		"studentName": "Missing guardian", "dob": "2015-04-12", "gender": "Male", "preferredClass": 2,
+	}, nil)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("incomplete application status = %d, want %d", response.Code, http.StatusBadRequest)
+	}
+	response = requestJSON(t, handler, http.MethodPost, "/api/admissions", map[string]any{
+		"studentName": "Full Class Applicant", "dob": "2015-04-12", "gender": "Male", "preferredClass": 2,
+		"parentName": "Guardian", "parentContact": "01700000000", "address": "Dhaka",
+	}, nil)
+	var submitted AdmissionApplication
+	if err := json.Unmarshal(response.Body.Bytes(), &submitted); err != nil {
+		t.Fatal(err)
+	}
+	adminCookie := loginCookie(t, handler, map[string]string{
+		"role": "admin", "username": "admin", "password": "test-admin-password",
+	})
+	response = requestJSON(t, handler, http.MethodPut, "/api/admissions/"+submitted.ID,
+		map[string]string{"status": "approved"}, adminCookie)
+	if response.Code != http.StatusConflict {
+		t.Fatalf("full-class approval status = %d, want %d: %s", response.Code, http.StatusConflict, response.Body.String())
+	}
+	response = requestJSON(t, handler, http.MethodGet, "/api/admissions", nil, adminCookie)
+	var applications []AdmissionApplication
+	if err := json.Unmarshal(response.Body.Bytes(), &applications); err != nil {
+		t.Fatal(err)
+	}
+	if len(applications) != 1 || applications[0].Status != "pending" {
+		t.Fatalf("full class should leave application pending: %+v", applications)
+	}
+	response = requestJSON(t, handler, http.MethodPut, "/api/admissions/"+submitted.ID,
+		map[string]string{"status": "rejected"}, adminCookie)
+	if response.Code != http.StatusOK {
+		t.Fatalf("reject application status = %d, want %d: %s", response.Code, http.StatusOK, response.Body.String())
+	}
+}
+
 func TestStudentCanChangeOwnPassword(t *testing.T) {
 	server := testApp(t)
 	handler := server.routes()
