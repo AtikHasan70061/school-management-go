@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#126b4f">
+<title>Class Routine | AHJ High School</title>
+<style>
+:root{--green:#126b4f;--dark:#0c4938;--ink:#19352b;--muted:#667a70;--line:#dce8df;--mint:#eaf5ee}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f3f7f4;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+.topbar{padding:16px 24px;color:#fff;background:var(--dark)}.topbar-inner{max-width:1220px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{color:#fff;text-decoration:none;font-size:19px;font-weight:750}.home-link{color:#d8eee0;text-decoration:none;font-weight:650}
+.hero{padding:38px 24px 75px;color:#fff;background:radial-gradient(ellipse at 86% 20%,#5ca979 0,transparent 32%),linear-gradient(115deg,#0c4938,#197653)}.hero-inner{max-width:1220px;margin:auto}.eyebrow{display:inline-block;padding:5px 11px;border:1px solid #ffffff50;border-radius:20px;background:#ffffff14;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.hero h1{margin:11px 0 5px;font-size:clamp(30px,5vw,44px);line-height:1.15}.hero p{margin:0;color:#e3f1e8}
+.wrap{max-width:1440px;margin:-38px auto 55px;padding:0 24px}.panel{padding:26px;border:1px solid #e4ede6;border-radius:18px;background:#fff;box-shadow:0 14px 40px #173a2912}.controls{display:flex;align-items:end;gap:18px;flex-wrap:wrap}.field{min-width:190px}.field label{display:block;margin-bottom:6px;color:#52675b;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.05em}select,button{min-height:44px;border:1px solid #cfddd3;border-radius:9px;background:#fff;color:var(--ink);font:inherit}select{width:100%;padding:9px 12px}button{padding:9px 17px;color:#fff;background:var(--green);font-weight:700;cursor:pointer;box-shadow:0 4px 10px #126b4f20}button:hover{background:var(--dark)}.spacer{flex:1}
+.summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:20px 0 12px}.summary strong{font-size:18px}.badge{padding:5px 10px;border-radius:20px;background:var(--mint);color:var(--green);font-size:12px;font-weight:750}.note{margin:0;color:var(--muted);font-size:13px}.note a{color:var(--green);font-weight:700}
+.table-wrap{margin-top:20px;overflow-x:auto;border:1px solid var(--line);border-radius:13px}.routine{width:100%;min-width:1020px;table-layout:fixed;border-collapse:separate;border-spacing:0}.routine col.period{width:75px}.routine col.period-time{width:115px}.routine th,.routine td{padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.routine th:last-child,.routine td:last-child{border-right:0}.routine tr:last-child td,.routine tr:last-child th{border-bottom:0}.routine thead th{position:sticky;top:0;background:#edf6f0;color:#315b43;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.routine tbody th{background:#fbfdfb;color:#355643;font-size:13px}.time{display:block;color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap}.slot{min-height:78px;padding:8px;border:1px solid #e8f0ea;border-radius:10px;background:#f8fbf8}.slot strong{display:block;color:#1b5338;font-size:13px;line-height:1.35}.slot span{display:block;color:#63756a;font-size:12px;line-height:1.35}.slot .teacher-name{display:inline-block;margin-top:7px;padding:4px 7px;border-radius:6px;color:#2d684a;background:#eaf5ee;font-weight:650}.slot .room-name{margin-top:5px;color:#748379;font-size:11px}.break-row td{padding:8px;text-align:center;color:#537763;background:#f2f8f3;font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}.status{margin-top:12px;color:var(--muted);font-size:13px}
+footer{padding:18px;color:#dcece1;background:var(--dark);text-align:center;font-size:13px}
+@media(max-width:700px){.topbar{padding:14px 18px}.hero{padding:31px 18px 62px}.wrap{padding:0 12px}.panel{padding:16px}.field{flex:1 1 145px;min-width:145px}.spacer{display:none}.controls button{flex:1}.summary{gap:7px}.summary strong{width:100%}}
+@media print{body{background:#fff}.topbar,.hero,.controls,footer,.note,.status{display:none!important}.wrap{max-width:none;margin:0;padding:0}.panel{padding:0;border:0;box-shadow:none}.table-wrap{overflow:visible;border:0}.routine{min-width:0;font-size:10px}.routine th,.routine td{padding:4px}.slot{min-height:0;padding:5px}.slot .teacher-name{margin-top:3px;padding:2px 4px}.summary{margin:0 0 8px}.routine thead th{position:static}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="/" target="_top">AHJ High School</a><a class="home-link" href="/" target="_top">Back to home</a></div></header>
+<section class="hero"><div class="hero-inner"><span class="eyebrow">Weekly timetable</span><h1>Class Routine</h1><p>Saturday–Thursday · School hours 10:00 AM–2:00 PM</p></div></section>
+<main class="wrap"><section class="panel">
+  <div class="controls">
+    <div class="field"><label for="classSelect">Class</label><select id="classSelect"></select></div>
+    <div class="field"><label for="sectionSelect">Section</label><select id="sectionSelect"><option value="A">Section A</option><option value="B">Section B</option><option value="C">Section C</option></select></div>
+    <div class="spacer"></div><button id="printButton" type="button">Print routine</button>
+  </div>
+  <div class="summary"><strong id="selectedGroup">Class 1 · Section A</strong><span class="badge" id="streamBadge">Regular section</span><span class="badge" id="roomBadge">Room 101</span><span class="badge">5 periods · 45 min each</span></div>
+  <p class="note" id="facultyNote">Saved Faculty teachers are matched by subject; sample names fill missing subjects.</p>
+  <div class="table-wrap"><table class="routine" aria-label="Weekly class timetable">
+    <colgroup><col class="period"><col class="period-time"><col span="6"></colgroup>
+    <thead><tr><th>Period</th><th>Time</th><th>Saturday</th><th>Sunday</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th></tr></thead>
+    <tbody id="routineBody"></tbody>
+  </table></div>
+  <p class="status" id="loadStatus" role="status" aria-live="polite"></p>
+</section></main>
+<footer>&copy; 2026 AHJ High School · Class Routine</footer>
+<script src="api.js"></script>
+<script>
+const days = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"];
+const periods = [
+  {label:"Period 1",time:"10:00–10:45"},
+  {label:"Period 2",time:"10:45–11:30"},
+  {label:"Period 3",time:"11:30–12:15"},
+  {label:"Period 4",time:"12:30–1:15"},
+  {label:"Period 5",time:"1:15–2:00"}
+];
+const classSelect = document.getElementById("classSelect");
+const sectionSelect = document.getElementById("sectionSelect");
+const scheduleByGroup = new Map();
+let faculty = [];
+for(let classNumber=1;classNumber<=10;classNumber++){
+  const option=document.createElement("option");option.value=classNumber;option.textContent="Class "+classNumber;classSelect.appendChild(option);
+}
+const streamBySection={A:"Science",B:"Humanities",C:"Commerce"};
+function subjectList(classNumber,section){
+  if(classNumber<=5)return ["Bangla","English","Mathematics","Science","ICT","Arts","Sports"];
+  if(classNumber<=8)return ["Bangla","English","Mathematics","Physics","Chemistry","Biology","ICT","History","Geography","Economics","Social Science","Religion","Arts","Sports"];
+  const common=["Bangla","English","General Mathematics","ICT","Religion"];
+  if(section==="A")return common.concat(["Physics","Chemistry","Biology","Higher Mathematics","Bangladesh & Global Studies"]);
+  if(section==="B")return common.concat(["History","Geography","Civics & Citizenship","Economics","Bangladesh & Global Studies"]);
+  return common.concat(["Accounting","Finance & Banking","Business Entrepreneurship","Economics","Bangladesh & Global Studies"]);
+}
+const aliases={
+  "Bangla":["bangla","bengali"],"English":["english"],"Mathematics":["mathematics","math","general mathematics","general math"],
+  "General Mathematics":["mathematics","math","general mathematics","general math"],"Science":["science"],
+  "Physics":["physics"],"Chemistry":["chemistry"],"Biology":["biology"],"ICT":["ict","information and communication technology"],
+  "Arts":["arts","art"],"Sports":["sports","physical education"],"History":["history"],"Geography":["geography"],
+  "Economics":["economics"],"Social Science":["social science","social studies"],"Religion":["religion","religious studies"],
+  "Higher Mathematics":["higher mathematics","mathematics","math"],"Bangladesh & Global Studies":["bangladesh & global studies","bangladesh and global studies","bgs"],
+  "Civics & Citizenship":["civics & citizenship","civics and citizenship","civics"],"Accounting":["accounting"],
+  "Finance & Banking":["finance & banking","finance and banking","finance"],"Business Entrepreneurship":["business entrepreneurship","business studies","entrepreneurship"]
+};
+function normalized(value){return String(value||"").trim().toLowerCase().replace(/\s+/g," ");}
+const demoFirstNames=["Md.","Tanvir","Rakib","Shahana","Farhana","Abdul","Sohana","Karim","Arif","Fatema"];
+const demoLastNames=["Hasan","Akter","Chowdhury","Alam","Rahman","Haque","Khan","Siddique","Majumder","Islam"];
+const demoMiddleNames=["Ahmed","Rahman","Islam","Hossain","Khan","Uddin","Karim","Akter","Jahan","Siddique"];
+const demoSubjects=["Mathematics","Physics","Chemistry","English","Bangla","Biology","ICT","History","Geography","Economics","Science","Arts","Sports","Social Science","Religion","Bangladesh & Global Studies","Civics & Citizenship","Accounting","Finance & Banking","Business Entrepreneurship"];
+const demoFaculty=demoSubjects.flatMap((subject,subjectIndex)=>Array.from({length:6},(_,index)=>{
+  const fullIndex=subjectIndex*6+index;
+  const name=demoFirstNames[fullIndex%10]+" "+demoMiddleNames[Math.floor(fullIndex/10)%10]+" "+demoLastNames[Math.floor(fullIndex/100)%10];
+  return {id:"demo-"+subjectIndex+"-"+index,name,subject,demo:true};
+}));
+function matchingTeachers(subject){
+  const names=aliases[subject]||[subject],saved=faculty.filter(person=>names.includes(normalized(person.subject)));
+  return saved.concat(demoFaculty.filter(person=>names.includes(normalized(person.subject))));
+}
+function roomFor(group){return "Room "+String(group.classNumber)+String("ABC".indexOf(group.section)+1).padStart(2,"0");}
+function buildSchedules(){
+  scheduleByGroup.clear();
+  const groups=[];
+  for(let classNumber=1;classNumber<=10;classNumber++)for(const section of ["A","B","C"]){
+    groups.push({classNumber,section,subjects:subjectList(classNumber,section),slots:Array.from({length:days.length},()=>Array(periods.length))});
+  }
+  const teacherLoads=new Map();
+  for(let day=0;day<days.length;day++)for(let period=0;period<periods.length;period++){
+    const occupied=new Set();
+    const start=(day*periods.length+period)%groups.length;
+    for(let offset=0;offset<groups.length;offset++){
+      const group=groups[(start+offset)%groups.length];
+      const subject=group.subjects[(day*periods.length+period+group.classNumber*3+"ABC".indexOf(group.section)*2)%group.subjects.length];
+      const candidates=matchingTeachers(subject).filter(person=>!occupied.has(String(person.id||person.name)));
+      candidates.sort((left,right)=>Number(Boolean(left.demo))-Number(Boolean(right.demo))||(teacherLoads.get(String(left.id||left.name))||0)-(teacherLoads.get(String(right.id||right.name))||0));
+      const teacher=candidates[0]||null;
+      if(teacher){const key=String(teacher.id||teacher.name);occupied.add(key);teacherLoads.set(key,(teacherLoads.get(key)||0)+1);}
+      group.slots[day][period]={subject,teacher};
+    }
+  }
+  groups.forEach(group=>scheduleByGroup.set(group.classNumber+"-"+group.section,group));
+}
+function renderSchedule(){
+  const classNumber=Number(classSelect.value),section=sectionSelect.value,key=classNumber+"-"+section,group=scheduleByGroup.get(key);
+  const stream=classNumber>=9?streamBySection[section]:"Regular section";
+  document.getElementById("selectedGroup").textContent="Class "+classNumber+" · Section "+section;
+  document.getElementById("streamBadge").textContent=stream;
+  document.getElementById("roomBadge").textContent=roomFor(group);
+  const body=document.getElementById("routineBody");body.replaceChildren();
+  periods.forEach((period,periodIndex)=>{
+    if(periodIndex===3){const breakRow=document.createElement("tr");breakRow.className="break-row";breakRow.innerHTML='<td colspan="2">Break · 12:15–12:30 PM</td><td colspan="6">Short break</td>';body.appendChild(breakRow);}
+    const row=document.createElement("tr"),periodCell=document.createElement("th"),timeCell=document.createElement("td");
+    periodCell.textContent=period.label;timeCell.innerHTML='<span class="time">'+period.time+'</span>';row.append(periodCell,timeCell);
+    days.forEach((day,dayIndex)=>{
+      const slot=group.slots[dayIndex][periodIndex],cell=document.createElement("td"),content=document.createElement("div"),subject=document.createElement("strong"),teacher=document.createElement("span"),room=document.createElement("span");
+      content.className="slot";subject.textContent=slot.subject;teacher.textContent=slot.teacher?slot.teacher.name:"No available teacher";teacher.className="teacher-name";room.textContent=roomFor(group);room.className="room-name";
+      cell.setAttribute("aria-label",day+": "+slot.subject+", "+teacher.textContent+", "+room.textContent);content.append(subject,teacher,room);cell.appendChild(content);row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+}
+classSelect.addEventListener("change",renderSchedule);sectionSelect.addEventListener("change",renderSchedule);
+document.getElementById("printButton").addEventListener("click",()=>window.print());
+buildSchedules();renderSchedule();
+schoolApi.request("/api/faculty").then(function(records){
+  faculty=Array.isArray(records)?records:[];
+  buildSchedules();renderSchedule();
+  const assigned=scheduleByGroup.get(Number(classSelect.value)+"-"+sectionSelect.value).slots.flat().filter(slot=>slot.teacher).length;
+  document.getElementById("facultyNote").textContent=faculty.length+" saved faculty record(s) loaded. "+assigned+" periods have a teacher; sample names fill subjects without an available saved teacher.";
+  if(!faculty.length)document.getElementById("loadStatus").innerHTML='These are sample teacher names. Add real faculty records in the <a href="admin.html" target="_top">Admin Panel</a> to replace them.';
+}).catch(function(error){
+  document.getElementById("facultyNote").textContent="Showing sample teacher names because saved Faculty records could not be loaded.";
+  document.getElementById("loadStatus").textContent="Faculty loading error: "+error.message;
+});
+</script>
+</body>
+</html>
